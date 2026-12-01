@@ -1,4 +1,5 @@
 import { CircleAlert, RotateCw } from "lucide-react";
+import Button from "#components/ui/Button";
 
 interface ErrorStateProps {
   title?: string;
@@ -31,10 +32,10 @@ export default function ErrorState({
       </p>
 
       {onRetry && (
-        <button
+        <Button
           onClick={onRetry}
           disabled={isRetrying}
-          className="flex items-center gap-1 px-3 py-1.5 bg-pear text-ink hover:bg-pear-light shadow-md shadow-pear/10 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          variant="primary" size="sm"
         >
           <RotateCw
             size={12}
@@ -45,7 +46,7 @@ export default function ErrorState({
           <span>
             {isRetrying ? "Retrying..." : "Try again"}
           </span>
-        </button>
+        </Button>
       )}
     </div>
   );

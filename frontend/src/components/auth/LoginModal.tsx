@@ -6,6 +6,7 @@ import axios from "axios";
 import Modal from "../ui/Modal";
 import { login } from "../../api/auth";
 import { useAuthStore } from "../../store/useAuthStore";
+import Button from "#components/ui/Button";
 
 type Props = {
   onClose: () => void;
@@ -130,13 +131,13 @@ export default function LoginModal({ onClose }: Props) {
             </div>
           )}
 
-          <button
+          <Button
             type="submit"
             disabled={mutation.isPending}
-            className="flex justify-center items-center cursor-pointer w-full bg-pear text-ink hover:bg-pear-light py-3 rounded-xl text-xs 2xl:text-sm font-semibold shadow-md shadow-pear/10 transition-all active:scale-98"
+            variant="primary" size="lg"
           >
             {mutation.isPending ? "Logging in..." : "Log In"}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

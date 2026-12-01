@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { changeUserPassword } from "../../api/user";
 import axios from "axios";
+import Button from "#components/ui/Button";
 
 export default function SecuritySection() {
   const [isPasswordEditing, setIsPasswordEditing] = useState(false);
@@ -81,12 +82,12 @@ export default function SecuritySection() {
                 Change your password to keep your account secure.
               </p>
             </div>
-            <button
+            <Button
               onClick={() => setIsPasswordEditing(true)}
-              className="shrink-0 px-3 py-3 md:py-1.5 bg-fg/5 hover:bg-fg/10 border border-fg/10 rounded-lg text-xs font-medium text-fg transition-colors cursor-pointer"
+              variant="secondary" size="sm"
             >
               Change Password
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="flex flex-col gap-4">
@@ -127,13 +128,13 @@ export default function SecuritySection() {
             </div>
 
             <div className="flex gap-3 mt-2">
-              <button
+              <Button
                 onClick={handleSavePassword}
                 disabled={passwordMutation.isPending}
-                className="px-4 py-3 md:py-1.5 bg-fg/5 hover:bg-fg/10 border border-fg/10 rounded-lg text-xs font-medium text-fg transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                variant="secondary" size="sm" className="px-4"
               >
                 {passwordMutation.isPending ? "Saving..." : "Save Password"}
-              </button>
+              </Button>
               <button
                 onClick={() => {
                   setPasswordErrors([]);

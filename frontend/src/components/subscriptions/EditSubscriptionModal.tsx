@@ -18,6 +18,7 @@ import {
   sanitizePriceInput,
 } from "../../utils/subscriptionUtils";
 import { getDomain } from "../../utils/formatUtils";
+import Button from "#components/ui/Button";
 
 type Props = {
   subscription: Subscription | null;
@@ -358,13 +359,13 @@ export default function EditSubscriptionModal({
               />
             </button>
 
-            <button
+            <Button
               type="submit"
               disabled={!isValidDateString}
-              className="flex justify-center items-center cursor-pointer w-full bg-pear text-ink hover:bg-pear-light py-3 rounded-xl text-xs 2xl:text-sm font-semibold shadow-lg shadow-pear/10 transition-all active:scale-98 disabled:hover:bg-pear disabled:opacity-70 disabled:cursor-not-allowed disabled:shadow-none disabled:scale-100"
+              variant="primary" size="lg"
             >
               Save Changes
-            </button>
+            </Button>
           </div>
         </div>
       </form>

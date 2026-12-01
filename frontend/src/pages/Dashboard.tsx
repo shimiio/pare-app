@@ -167,7 +167,7 @@ export default function Dashboard() {
           {later.length > 0 && (
             <div className="lg:col-span-2">
               <div className="flex items-center justify-between mb-3 px-1">
-                <h2 className="text-sm font-medium text-fg-3">After that</h2>
+                <h2 className="text-sm font-medium text-fg-3">After the next payment</h2>
                 <Link
                   to="/subscriptions"
                   className="flex items-center gap-0.5 py-2 -my-2 text-sm text-fg-4 hover:text-fg-2 active:text-fg-2 transition duration-200"

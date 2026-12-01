@@ -12,6 +12,7 @@ import { formatCurrency } from "../utils/formatUtils";
 import NoActiveSubscriptions from "#components/ui/NoActiveSubscriptions";
 import LoadingState from "#components/ui/LoadingState";
 import ErrorState from "#components/ui/ErrorState";
+import Button from "#components/ui/Button";
 
 export default function Subscriptions() {
   const { data, isLoading, isError, refetch, isFetching } =
@@ -92,15 +93,15 @@ export default function Subscriptions() {
                   </div>
                 </button>
 
-                <button
+                <Button
                   onClick={() => setModal("create")}
-                  className="flex shrink-0 items-center gap-1 px-3 py-3 md:py-1.5 bg-pear text-ink hover:bg-pear-light shadow-md shadow-pear/10 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer"
+                  variant="primary" size="sm"
                 >
                   <Plus size={12} strokeWidth={2} />
                   <span>
                     Add<span className="hidden md:inline"> Subscription</span>
                   </span>
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-8 2xl:space-y-9 md:mx-13">

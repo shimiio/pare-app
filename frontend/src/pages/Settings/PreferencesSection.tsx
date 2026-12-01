@@ -7,6 +7,7 @@ import {
   sendVerificationEmail,
   verifyEmail,
 } from "../../api/emailVerification";
+import Button from "#components/ui/Button";
 
 export default function PreferencesSection({ user }: { user: User }) {
   const [currency, setCurrency] = useState<string>(user.currency);
@@ -122,13 +123,13 @@ export default function PreferencesSection({ user }: { user: User }) {
                         </span>{" "}
                         Verify your email address to enable smart reminders.
                       </p>
-                      <button
+                      <Button
                         onClick={() => sendCodeMutation.mutate()}
                         disabled={sendCodeMutation.isPending}
-                        className="shrink-0 px-3 py-3 md:py-1.5 bg-amber/10 hover:bg-amber/20 border border-amber/30 rounded-lg text-xs font-medium text-amber transition-colors disabled:opacity-50 cursor-pointer"
+                        variant="warning" size="sm"
                       >
                         Send Code
-                      </button>
+                      </Button>
                     </div>
 
                     {sendError && (

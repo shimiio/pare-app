@@ -1,5 +1,6 @@
 import Brand from "#components/ui/Brand";
 import { Link } from "react-router-dom";
+import { buttonClasses } from "../components/ui/buttonStyles";
 
 // pages/NotFound.tsx
 export default function NotFound() {
@@ -17,7 +18,7 @@ export default function NotFound() {
         </p>
 
         <Link
-          className="px-4 py-2 bg-pear text-ink hover:bg-pear-light rounded-lg font-medium duration-150 shadow-md shadow-pear/10 cursor-pointer"
+          className={buttonClasses("primary", "md")}
           to="/"
         >
           Go Home

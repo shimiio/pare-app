@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deleteUser } from "../../api/user";
 import { useAuthStore } from "../../store/useAuthStore";
 import { useNavigate } from "react-router-dom";
+import Button from "#components/ui/Button";
 
 export default function DangerZoneSection() {
   const clearAuth = useAuthStore((state) => state.clearAuth);
@@ -29,7 +30,7 @@ export default function DangerZoneSection() {
           </p>
         </div>
 
-        <button
+        <Button
           onClick={() => {
             if (
               window.confirm(
@@ -39,10 +40,10 @@ export default function DangerZoneSection() {
               deleteMutation.mutate();
             }
           }}
-          className="shrink-0 px-4 py-3 md:py-2 bg-danger/20 hover:bg-danger/40 border border-danger/30 hover:border-danger/50 rounded-lg text-xs font-medium text-danger transition-colors cursor-pointer"
+          variant="danger" size="sm" className="px-4 md:py-2"
         >
           Delete Account
-        </button>
+        </Button>
       </div>
     </div>
   );
