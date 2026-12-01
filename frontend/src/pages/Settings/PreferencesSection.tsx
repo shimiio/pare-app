@@ -126,7 +126,9 @@ export default function PreferencesSection({ user }: { user: User }) {
                       <Button
                         onClick={() => sendCodeMutation.mutate()}
                         disabled={sendCodeMutation.isPending}
-                        variant="warning" size="sm"
+                        variant="warning"
+                        size="sm"
+                        className="shrink-0"
                       >
                         Send Code
                       </Button>

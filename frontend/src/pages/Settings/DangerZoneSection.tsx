@@ -40,7 +40,9 @@ export default function DangerZoneSection() {
               deleteMutation.mutate();
             }
           }}
-          variant="danger" size="sm" className="px-4 md:py-2"
+          variant="danger"
+          size="sm"
+          className="shrink-0 px-4 md:py-2"
         >
           Delete Account
         </Button>

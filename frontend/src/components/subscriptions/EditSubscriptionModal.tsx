@@ -362,7 +362,8 @@ export default function EditSubscriptionModal({
             <Button
               type="submit"
               disabled={!isValidDateString}
-              variant="primary" size="lg"
+              variant="primary"
+              size="lg"
             >
               Save Changes
             </Button>

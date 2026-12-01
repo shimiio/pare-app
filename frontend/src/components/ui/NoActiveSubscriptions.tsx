@@ -22,7 +22,8 @@ export default function NoActiveSubscriptions({ onClick }: ButtonProps) {
 
       <Button
         onClick={onClick}
-        variant="primary" size="sm"
+        variant="primary"
+        size="sm"
       >
         <Plus size={12} strokeWidth={2} />
         <span>Add Subscription</span>

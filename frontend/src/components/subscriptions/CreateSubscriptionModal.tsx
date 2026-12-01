@@ -293,7 +293,8 @@ export default function CreateSubscriptionModal({ onClose }: Props) {
           <Button
             type="submit"
             disabled={!isValidDateString}
-            variant="primary" size="lg"
+            variant="primary"
+            size="lg"
           >
             Create Subscription
           </Button>

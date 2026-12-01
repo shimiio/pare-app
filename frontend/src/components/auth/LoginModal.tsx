@@ -134,7 +134,8 @@ export default function LoginModal({ onClose }: Props) {
           <Button
             type="submit"
             disabled={mutation.isPending}
-            variant="primary" size="lg"
+            variant="primary"
+            size="lg"
           >
             {mutation.isPending ? "Logging in..." : "Log In"}
           </Button>

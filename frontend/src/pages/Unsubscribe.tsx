@@ -1,6 +1,7 @@
 import Brand from "#components/ui/Brand";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import Credits from "#components/ui/Credits";
 
 type UnsubscribeState = "loading" | "success" | "already" | "invalid" | "error";
 
@@ -52,16 +53,7 @@ export default function Unsubscribe() {
         <UnsubscribeMessage state={state} />
       </div>
 
-      <div className="text-xs 2xl:text-sm text-center mb-8">
-        <span className="text-fg/40">Built by Pavlo · </span>
-        <a
-          href="https://github.com/shimiio"
-          target="_blank"
-          className="text-fg/60 hover:text-fg duration-150"
-        >
-          GitHub ↗
-        </a>
-      </div>
+      <Credits />
     </div>
   );
 }

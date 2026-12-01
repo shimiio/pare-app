@@ -84,7 +84,9 @@ export default function SecuritySection() {
             </div>
             <Button
               onClick={() => setIsPasswordEditing(true)}
-              variant="secondary" size="sm"
+              variant="secondary"
+              size="sm"
+              className="shrink-0"
             >
               Change Password
             </Button>
@@ -131,7 +133,9 @@ export default function SecuritySection() {
               <Button
                 onClick={handleSavePassword}
                 disabled={passwordMutation.isPending}
-                variant="secondary" size="sm" className="px-4"
+                variant="secondary"
+                size="sm"
+                className="px-4"
               >
                 {passwordMutation.isPending ? "Saving..." : "Save Password"}
               </Button>

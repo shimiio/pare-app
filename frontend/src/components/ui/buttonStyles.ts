@@ -30,7 +30,7 @@ export const buttonClasses = (
   className?: string,
 ) =>
   cn(
-    "inline-flex shrink-0 items-center justify-center gap-1.5 font-medium cursor-pointer",
+    "inline-flex items-center justify-center gap-1.5 font-medium cursor-pointer",
     "transition-[color,background-color,border-color,transform] duration-150 active:scale-98",
     "disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100",
     VARIANTS[variant],

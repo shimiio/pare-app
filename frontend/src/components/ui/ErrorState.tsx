@@ -35,7 +35,8 @@ export default function ErrorState({
         <Button
           onClick={onRetry}
           disabled={isRetrying}
-          variant="primary" size="sm"
+          variant="primary"
+          size="sm"
         >
           <RotateCw
             size={12}

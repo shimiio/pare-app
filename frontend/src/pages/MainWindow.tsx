@@ -5,6 +5,7 @@ import LoginModal from "#components/auth/LoginModal";
 import SignupModal from "#components/auth/SignupModal";
 import Button from "#components/ui/Button";
 import Logo from "#components/ui/Logo";
+import Credits from "#components/ui/Credits";
 
 export default function MainWindow() {
   const [modal, setModal] = useState<"login" | "signup" | null>(null);
@@ -106,16 +107,7 @@ export default function MainWindow() {
         </section>
       </div>
 
-      <div className="text-xs 2xl:text-sm text-center mb-8">
-        <span className="text-fg/40">Built by Pavlo · </span>
-        <a
-          href="https://github.com/shimiio"
-          target="_blank"
-          className="text-fg/60 hover:text-fg duration-150"
-        >
-          GitHub ↗
-        </a>
-      </div>
+      <Credits />
 
       {modal == "login" && <LoginModal onClose={() => setModal(null)} />}
       {modal == "signup" && <SignupModal onClose={() => setModal(null)} />}

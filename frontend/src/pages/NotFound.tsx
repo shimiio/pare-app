@@ -1,6 +1,7 @@
 import Brand from "#components/ui/Brand";
 import { Link } from "react-router-dom";
 import { buttonClasses } from "../components/ui/buttonStyles";
+import Credits from "#components/ui/Credits";
 
 // pages/NotFound.tsx
 export default function NotFound() {
@@ -25,16 +26,7 @@ export default function NotFound() {
         </Link>
       </div>
 
-      <div className="text-xs 2xl:text-sm text-center mb-8">
-        <span className="text-fg/40">Built by Pavlo · </span>
-        <a
-          href="https://github.com/shimiio"
-          target="_blank"
-          className="text-fg/60 hover:text-fg duration-150"
-        >
-          GitHub ↗
-        </a>
-      </div>
+      <Credits />
     </div>
   );
 }
