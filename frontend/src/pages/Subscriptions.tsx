@@ -97,7 +97,7 @@ export default function Subscriptions() {
                   className="flex shrink-0 items-center gap-1 px-3 py-3 md:py-1.5 bg-pear text-ink hover:bg-pear-light shadow-md shadow-pear/10 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer"
                 >
                   <Plus size={12} strokeWidth={2} />
-                  <span className="text-fg">
+                  <span>
                     Add<span className="hidden md:inline"> Subscription</span>
                   </span>
                 </button>
