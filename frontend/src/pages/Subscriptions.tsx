@@ -81,7 +81,7 @@ export default function Subscriptions() {
                     <span className="text-xs 2xl:text-sm ml-1.5">
                       {active.length}
                     </span>
-                    <span className="text-xs 2xl:text-sm text-white/40 ml-1.5 whitespace-nowrap">
+                    <span className="text-xs 2xl:text-sm text-fg/40 ml-1.5 whitespace-nowrap">
                       ·{" "}
                       {formatCurrency(
                         getMonthlyExpenses(active ?? [], toDefaultCurrency),
@@ -94,10 +94,10 @@ export default function Subscriptions() {
 
                 <button
                   onClick={() => setModal("create")}
-                  className="flex shrink-0 items-center gap-1 px-3 py-3 md:py-1.5 backdrop-blur-xs text-white bg-linear-to-br from-pink-400/15 via-violet-500/10 to-blue-500/20 border border-white/5 hover:bg-violet-400/5 shadow-md shadow-indigo-600/10 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer"
+                  className="flex shrink-0 items-center gap-1 px-3 py-3 md:py-1.5 bg-pear text-ink hover:bg-pear-light shadow-md shadow-pear/10 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer"
                 >
                   <Plus size={12} strokeWidth={2} />
-                  <span className="text-neutral-200">
+                  <span className="text-fg">
                     Add<span className="hidden md:inline"> Subscription</span>
                   </span>
                 </button>
@@ -112,12 +112,12 @@ export default function Subscriptions() {
                           {readableDate(date)}
                         </span>
                         {index === 0 && (
-                          <span className="flex items-end text-white/40 uppercase text-[11px] md:text-[10px] 2xl:text-xs tracking-wider">
+                          <span className="flex items-end text-fg/40 text-[11px] md:text-[10px] 2xl:text-xs tracking-wider">
                             Next Payment
                           </span>
                         )}
                       </div>
-                      <div className="bg-[#121212]/40 border border-white/5 rounded-xl flex flex-col divide-y divide-white/5">
+                      <div className="bg-surface/40 border border-fg/5 rounded-xl flex flex-col divide-y divide-fg/5">
                         {subs.map((sub) => (
                           <div key={sub.id} className="flex flex-col">
                             <SubscriptionCard
@@ -136,17 +136,17 @@ export default function Subscriptions() {
               </div>
             </>
           ) : (
-            <div className="w-full bg-[#121212]/30 border border-white/5 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center">
-              <p className="text-sm font-medium text-neutral-400">
+            <div className="w-full bg-surface/30 border border-fg/5 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center">
+              <p className="text-sm font-medium text-fg-3">
                 No active services right now
               </p>
-              <p className="text-xs text-neutral-500 mt-1 max-w-xs">
+              <p className="text-xs text-fg-4 mt-1 max-w-xs">
                 All your tracked subscriptions are currently paused or
                 cancelled.
               </p>
               <button
                 onClick={() => setModal("create")}
-                className="font-bold bg-clip-text text-transparent bg-linear-to-r from-fuchsia-400 via-violet-400 to-indigo-400 mt-3 text-xs 2xl:text-sm opacity-90 cursor-pointer"
+                className="font-semibold text-pear hover:text-pear-light transition-colors mt-3 text-xs 2xl:text-sm opacity-90 cursor-pointer"
               >
                 + Track new service
               </button>
@@ -175,7 +175,7 @@ export default function Subscriptions() {
 
               <div className="md:mx-13">
                 {pausedOpen && (
-                  <div className="bg-[#121212]/40 border border-white/5 rounded-xl flex flex-col divide-y divide-white/5">
+                  <div className="bg-surface/40 border border-fg/5 rounded-xl flex flex-col divide-y divide-fg/5">
                     {paused.map((sub) => (
                       <div key={sub.id} className="flex flex-col">
                         <SubscriptionCard
@@ -215,7 +215,7 @@ export default function Subscriptions() {
 
               <div className="md:mx-13">
                 {cancelledOpen && (
-                  <div className="bg-[#121212]/40 border border-white/5 rounded-xl flex flex-col divide-y divide-white/5">
+                  <div className="bg-surface/40 border border-fg/5 rounded-xl flex flex-col divide-y divide-fg/5">
                     {cancelled.map((sub) => (
                       <div key={sub.id} className="flex flex-col">
                         <SubscriptionCard

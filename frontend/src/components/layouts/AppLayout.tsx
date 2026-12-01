@@ -10,7 +10,7 @@ const BOTTOM_NAV_SPACE =
 
 export default function AppLayout() {
   return (
-    <div className="flex flex-col md:flex-row h-dvh w-screen text-white overflow-hidden pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+    <div className="flex flex-col md:flex-row h-dvh w-screen text-fg overflow-hidden pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       <Sidebar />
       <div
         className={`flex-1 min-h-0 flex flex-col h-full overflow-y-auto relative pt-[env(safe-area-inset-top)] md:pt-0 ${BOTTOM_NAV_SPACE}`}

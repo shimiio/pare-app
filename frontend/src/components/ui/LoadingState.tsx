@@ -14,11 +14,11 @@ export default function LoadingState({ message = "Loading" }: LoadingStateProps)
       <LoaderCircle
         size={20}
         strokeWidth={2}
-        className="text-indigo-400 animate-spin"
+        className="text-pear animate-spin"
         aria-hidden="true"
       />
 
-      <p className="text-xs text-neutral-500 mt-4 tracking-wider uppercase">
+      <p className="text-xs text-fg-4 mt-4">
         {message}
       </p>
     </div>

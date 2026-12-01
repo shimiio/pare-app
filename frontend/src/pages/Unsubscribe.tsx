@@ -1,4 +1,4 @@
-import Logo from "#components/ui/Logo";
+import Brand from "#components/ui/Brand";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
@@ -45,24 +45,19 @@ export default function Unsubscribe() {
   }, [token]);
 
   return (
-    <div className="flex flex-col items-center mx-auto justify-between h-dvh text-white">
+    <div className="flex flex-col items-center mx-auto justify-between h-dvh text-fg">
       <div className="flex flex-col items-center mt-27 2xl:mt-37">
-        <div className="flex flex-row items-center gap-1 mb-30">
-          <span className="rounded-xl flex items-center justify-center text-indigo-400">
-            <Logo />
-          </span>
-          <span className="text-2xl font-medium">Pare</span>
-        </div>
+        <Brand size="lg" className="mb-30" />
 
         <UnsubscribeMessage state={state} />
       </div>
 
       <div className="text-xs 2xl:text-sm text-center mb-8">
-        <span className="text-white/40">Built by Pavlo · </span>
+        <span className="text-fg/40">Built by Pavlo · </span>
         <a
           href="https://github.com/shimiio"
           target="_blank"
-          className="text-white/60 hover:text-white duration-150"
+          className="text-fg/60 hover:text-fg duration-150"
         >
           GitHub ↗
         </a>
@@ -74,30 +69,30 @@ export default function Unsubscribe() {
 function UnsubscribeMessage({ state }: { state: UnsubscribeState }) {
   switch (state) {
     case "loading":
-      return <p className="text-white/60 text-lg font-bold">Loading</p>;
+      return <p className="text-fg/60 text-lg font-bold">Loading</p>;
     case "success":
       return (
-        <p className="text-green-300 text-lg font-bold">
+        <p className="text-pear text-lg font-bold">
           You will no longer receive reminders
         </p>
       );
     case "already":
       return (
-        <p className="text-white/80 text-lg font-bold">
+        <p className="text-fg/80 text-lg font-bold">
           You have already been unsubscribed from reminders
         </p>
       );
     case "invalid":
       return (
-        <p className="text-red-300 text-lg font-bold">
+        <p className="text-danger text-lg font-bold">
           Link is invalid or outdated
         </p>
       );
     case "error":
       return (
         <div className="flex flex-col text-lg items-center">
-          <p className="text-red-300 font-bold">Something went wrong</p>
-          <p className="text-white/60 text-base">please try again later</p>
+          <p className="text-danger font-bold">Something went wrong</p>
+          <p className="text-fg/60 text-base">please try again later</p>
         </div>
       );
   }

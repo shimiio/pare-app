@@ -5,7 +5,11 @@ import {
   type Subscription,
 } from "../../types";
 import { formatCurrency, getDomain } from "../../utils/formatUtils";
-import { getDaysUtil, getLabelColor } from "../../utils/dateUtils";
+import {
+  formatDaysUntil,
+  getDaysUtil,
+  getLabelColor,
+} from "../../utils/dateUtils";
 
 interface SubscriptionCardProps {
   subscription: Subscription;
@@ -48,7 +52,7 @@ export default function SubscriptionCard({
   return (
     <button
       onClick={onClick}
-      className="flex flex-row justify-between gap-3 p-3 px-4 md:px-6 2x:mx-5 hover:bg-white/2 duration-200 cursor-pointer"
+      className="flex flex-row justify-between gap-3 p-3 px-4 md:px-6 2x:mx-5 hover:bg-fg/2 duration-200 cursor-pointer"
     >
       <div className="flex flex-row gap-3.5 items-center min-w-0">
         {subscription.serviceUrl.length > 3 ? (
@@ -58,14 +62,14 @@ export default function SubscriptionCard({
             className="rounded-sm shrink-0"
           />
         ) : (
-          <Star className="w-6 h-6 text-indigo-400 shrink-0" />
+          <Star className="w-6 h-6 text-pear shrink-0" />
         )}
 
         <div className="flex flex-col items-start min-w-0">
-          <span className="text-white text-sm 2xl:text-base truncate max-w-full">
+          <span className="text-fg text-sm 2xl:text-base truncate max-w-full">
             {subscription.name}
           </span>
-          <span className="flex text-[11px] md:text-[10px] 2xl:text-xs items-start text-white/40">
+          <span className="flex text-[11px] md:text-[10px] 2xl:text-xs items-start text-fg/40">
             {getBillingCycleName(subscription)}
           </span>
         </div>
@@ -76,15 +80,9 @@ export default function SubscriptionCard({
           <span
             className={`flex text-xs rounded-2xl border px-2 py-0.5 font-medium gap-1 ${labelColor}`}
           >
-            {days === 0 ? (
-              <span className="font-medium text-xs md:text-[11px] 2xl:text-xs">
-                today
-              </span>
-            ) : (
-              <span className="font-medium text-xs md:text-[11px] 2xl:text-xs">
-                {days} days
-              </span>
-            )}
+            <span className="font-medium text-xs md:text-[11px] 2xl:text-xs">
+              {formatDaysUntil(days)}
+            </span>
           </span>
         )}
 
@@ -92,7 +90,7 @@ export default function SubscriptionCard({
           <span className="flex items-center font-medium text-xs 2xl:text-sm">
             {formatCurrency(subscription.price, subscription.currency)}
           </span>
-          <span className="flex items-start text-white/40 text-[11px] md:text-[10px]  2xl:text-xs">
+          <span className="flex items-start text-fg/40 text-[11px] md:text-[10px]  2xl:text-xs">
             {formatCurrency(
               calculateDailyCost(subscription),
               subscription.currency,

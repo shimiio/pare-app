@@ -80,14 +80,14 @@ export default function SignupModal({ onClose }: Props) {
         className="flex flex-col w-full text-left select-none"
       >
         {/* HEADER */}
-        <div className="p-4 pt-5 px-6 flex justify-between items-center border-b border-white/5">
-          <h3 className="text-sm font-semibold text-neutral-400 uppercase tracking-widest px-1">
+        <div className="p-4 pt-5 px-6 flex justify-between items-center border-b border-fg/5">
+          <h3 className="text-sm font-semibold text-fg-3 px-1">
             Sign Up
           </h3>
           <button
             type="button"
             onClick={handleClose}
-            className="p-3 -m-3 text-neutral-500 hover:text-white transition-colors cursor-pointer"
+            className="p-3 -m-3 text-fg-4 hover:text-fg transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -97,7 +97,7 @@ export default function SignupModal({ onClose }: Props) {
         <div className="p-6 space-y-4">
           {/* Name */}
           <div className="flex flex-col">
-            <label className="text-[11px] md:text-[10px] font-semibold text-neutral-500 uppercase tracking-widest px-1 mb-0.5 2xl:mb-1">
+            <label className="text-[11px] md:text-[10px] font-semibold text-fg-4 px-1 mb-0.5 2xl:mb-1">
               Name
             </label>
             <input
@@ -106,13 +106,13 @@ export default function SignupModal({ onClose }: Props) {
               placeholder="Name"
               onChange={(e) => setName(e.target.value)}
               autoComplete="name"
-              className="w-full bg-[#121212]/50 border border-white/5 rounded-xl py-2.5 px-4 text-xs 2xl:text-sm text-neutral-200 placeholder:text-neutral-600 focus:outline-none focus:border-indigo-500/50 transition-all"
+              className="w-full bg-surface/50 border border-fg/5 rounded-xl py-2.5 px-4 text-xs 2xl:text-sm text-fg placeholder:text-fg-5 focus:outline-none focus:border-pear/50 transition-all"
             />
           </div>
 
           {/* Email */}
           <div className="flex flex-col">
-            <label className="text-[11px] md:text-[10px] font-semibold text-neutral-500 uppercase tracking-widest px-1 mb-0.5 2xl:mb-1">
+            <label className="text-[11px] md:text-[10px] font-semibold text-fg-4 px-1 mb-0.5 2xl:mb-1">
               Email address
             </label>
             <input
@@ -125,13 +125,13 @@ export default function SignupModal({ onClose }: Props) {
               placeholder="email@gmail.com"
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="username"
-              className="w-full bg-[#121212]/50 border border-white/5 rounded-xl py-2.5 px-4 text-xs 2xl:text-sm text-neutral-200 placeholder:text-neutral-600 focus:outline-none focus:border-indigo-500/50 transition-all"
+              className="w-full bg-surface/50 border border-fg/5 rounded-xl py-2.5 px-4 text-xs 2xl:text-sm text-fg placeholder:text-fg-5 focus:outline-none focus:border-pear/50 transition-all"
             />
           </div>
 
           {/* Password */}
           <div className="flex flex-col">
-            <label className="text-[11px] md:text-[10px] font-semibold text-neutral-500 uppercase tracking-widest mb-0.5 2xl:px-1">
+            <label className="text-[11px] md:text-[10px] font-semibold text-fg-4 mb-0.5 2xl:px-1">
               Password
             </label>
             <div>
@@ -142,9 +142,9 @@ export default function SignupModal({ onClose }: Props) {
                 placeholder="••••••••"
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="new-password"
-                className="w-full bg-[#121212]/50 border border-white/5 rounded-xl py-2.5 px-4 text-xs 2xl:text-sm text-neutral-200 placeholder:text-neutral-600 focus:outline-none focus:border-indigo-500/50 transition-all [&::-ms-reveal]:invert [&::-ms-reveal]:opacity-60 [&::-webkit-credentials-store-indicator]:invert"
+                className="w-full bg-surface/50 border border-fg/5 rounded-xl py-2.5 px-4 text-xs 2xl:text-sm text-fg placeholder:text-fg-5 focus:outline-none focus:border-pear/50 transition-all [&::-ms-reveal]:invert [&::-ms-reveal]:opacity-60 [&::-webkit-credentials-store-indicator]:invert"
               />
-              <span className="text-white/40 text-[11px] md:text-[10px] 2xl:text-xs pl-3">
+              <span className="text-fg/40 text-[11px] md:text-[10px] 2xl:text-xs pl-3">
                 Min 8 characters, 1 uppercase, 1 number
               </span>
             </div>
@@ -152,9 +152,9 @@ export default function SignupModal({ onClose }: Props) {
         </div>
 
         {/* FOOTER & ACTIONS */}
-        <div className="p-5 border-t border-white/5 bg-[#0a0a0a]/70">
+        <div className="p-5 border-t border-fg/5 bg-canvas/70">
           {errors.length > 0 && (
-            <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-xs space-y-1">
+            <div className="mb-4 p-3 bg-danger/10 border border-danger/20 rounded-lg text-danger text-xs space-y-1">
               {errors.map((err, i) => (
                 <div key={i}>• {err}</div>
               ))}
@@ -164,7 +164,7 @@ export default function SignupModal({ onClose }: Props) {
           <button
             type="submit"
             disabled={mutation.isPending}
-            className="flex justify-center items-center cursor-pointer w-full bg-linear-to-br from-pink-400/15 via-violet-500/10 to-blue-500/20 hover:bg-violet-400/5 text-white py-3 rounded-xl text-xs 2xl:text-sm font-semibold shadow-md shadow-indigo-600/10 transition-all active:scale-98"
+            className="flex justify-center items-center cursor-pointer w-full bg-pear text-ink hover:bg-pear-light py-3 rounded-xl text-xs 2xl:text-sm font-semibold shadow-md shadow-pear/10 transition-all active:scale-98"
           >
             {mutation.isPending ? "Logging in..." : "Sign Up"}
           </button>

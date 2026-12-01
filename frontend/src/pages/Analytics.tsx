@@ -104,15 +104,16 @@ export default function Analytics() {
     });
   }
 
-  // Preparing data for Recharts (removing null values)
+  // Preparing data for Recharts (removing null values). Colors: pear, peel shade, dark pear
+  // and stem from the palette in index.css; hex because Recharts writes them into SVG attributes
   const pieData = [
-    { name: "Monthly", value: monthlyCyclesTotal, color: "#6366f1" },
-    { name: "Yearly", value: yearlyCyclesTotal, color: "#4f46e5" },
-    { name: "Weekly", value: weeklyCyclesTotal, color: "#312e81" },
+    { name: "Monthly", value: monthlyCyclesTotal, color: "#8fbf3a" },
+    { name: "Yearly", value: yearlyCyclesTotal, color: "#d8c98f" },
+    { name: "Weekly", value: weeklyCyclesTotal, color: "#4f7a1f" },
     {
       name: "Every 28 days",
       value: twentyEightDayCyclesTotal,
-      color: "#3730a3",
+      color: "#b8862a",
     },
   ].filter((item) => item.value > 0);
 
@@ -134,39 +135,39 @@ export default function Analytics() {
             <div className="lg:col-span-2 flex flex-col gap-6">
               {/* Financial Summary */}
               <div>
-                <h3 className="text-sm font-medium text-neutral-400 uppercase tracking-wider mb-3 px-1">
+                <h3 className="text-sm font-medium text-fg-3 mb-3 px-1">
                   Financial Summary
                 </h3>
-                <div className="bg-[#121212]/40 border border-white/5 rounded-xl p-4 flex flex-col gap-6 divide-y divide-white/5">
+                <div className="bg-surface/40 border border-fg/5 rounded-xl p-4 flex flex-col gap-6 divide-y divide-fg/5">
                   <div className="flex justify-between items-center pt-3">
-                    <span className="text-xs text-neutral-400">
+                    <span className="text-xs text-fg-3">
                       Active Subscriptions
                     </span>
-                    <span className="text-sm font-semibold text-neutral-200">
+                    <span className="text-sm font-semibold text-fg">
                       {active.length} tracked
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-xs text-neutral-400">
+                    <span className="text-xs text-fg-3">
                       Total Per Month
                     </span>
-                    <span className="text-sm font-semibold text-neutral-100">
+                    <span className="text-sm font-semibold text-fg">
                       {formatCurrency(totalMonthly, currency)}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-xs text-neutral-400">
+                    <span className="text-xs text-fg-3">
                       Total Per Year
                     </span>
-                    <span className="text-sm font-semibold text-neutral-100">
+                    <span className="text-sm font-semibold text-fg">
                       {formatCurrency(totalYearly, currency)}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-xs text-neutral-400">
+                    <span className="text-xs text-fg-3">
                       Average Service Cost
                     </span>
-                    <span className="text-sm font-semibold text-neutral-300">
+                    <span className="text-sm font-semibold text-fg-2">
                       {formatCurrency(averageCost, currency)}
                     </span>
                   </div>
@@ -176,15 +177,15 @@ export default function Analytics() {
               {/* Price Extremes */}
               <div>
                 <div className="flex flex-row justify-between mb-3 px-1">
-                  <h3 className="text-sm font-medium text-neutral-400 uppercase tracking-wider">
+                  <h3 className="text-sm font-medium text-fg-3">
                     Price Extremes
                   </h3>
-                  <p className="flex text-[11px] md:text-[10px] text-neutral-500 uppercase tracking-wider font-medium items-end">
+                  <p className="flex text-[11px] md:text-[10px] text-fg-4 font-medium items-end">
                     Per Month
                   </p>
                 </div>
 
-                <div className="bg-[#121212]/40 border border-white/5 rounded-xl flex flex-col divide-y divide-white/5">
+                <div className="bg-surface/40 border border-fg/5 rounded-xl flex flex-col divide-y divide-fg/5">
                   {mostExpensive && (
                     <div className="p-3.5 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
@@ -195,30 +196,30 @@ export default function Analytics() {
                             className="rounded-sm shrink-0"
                           />
                         ) : (
-                          <Star className="w-6 h-6 text-indigo-400 shrink-0" />
+                          <Star className="w-6 h-6 text-pear shrink-0" />
                         )}
                         <div className="flex flex-col gap-0.5 min-w-0">
-                          <span className="text-[11px] md:text-[10px] text-red-400 uppercase tracking-wider font-semibold">
+                          <span className="text-[11px] md:text-[10px] text-danger font-semibold">
                             Most Expensive
                           </span>
                           <div className="flex items-center gap-1 min-w-0">
-                            <span className="text-xs font-medium text-neutral-200 truncate">
+                            <span className="text-xs font-medium text-fg truncate">
                               {mostExpensive.name}
                             </span>
-                            <span className="text-xs md:text-[11px] text-white/50 shrink-0">
+                            <span className="text-xs md:text-[11px] text-fg/50 shrink-0">
                               · {getBillingCycleName(mostExpensive)}
                             </span>
                           </div>
                         </div>
                       </div>
                       <div className="flex flex-col items-end shrink-0">
-                        <span className="text-xs 2xl:text-sm font-semibold text-neutral-100">
+                        <span className="text-xs 2xl:text-sm font-semibold text-fg">
                           {formatCurrency(
                             getMonthlyAmount(mostExpensive, toDefaultCurrency),
                             currency,
                           )}
                         </span>
-                        <span className="text-[11px] md:text-[10px] 2xl:text-[11px] text-white/40">
+                        <span className="text-[11px] md:text-[10px] 2xl:text-[11px] text-fg/40">
                           {formatCurrency(
                             calculateDailyCost(
                               getMonthlyAmount(
@@ -246,30 +247,30 @@ export default function Analytics() {
                             className="rounded-sm shrink-0"
                           />
                         ) : (
-                          <Star className="w-6 h-6 text-indigo-400 shrink-0" />
+                          <Star className="w-6 h-6 text-pear shrink-0" />
                         )}
                         <div className="flex flex-col gap-0.5 min-w-0">
-                          <span className="text-[11px] md:text-[10px] text-emerald-400 uppercase tracking-wider font-semibold">
+                          <span className="text-[11px] md:text-[10px] text-pear font-semibold">
                             Cheapest
                           </span>
                           <div className="flex items-center gap-1 min-w-0">
-                            <span className="text-xs font-medium text-neutral-200 truncate">
+                            <span className="text-xs font-medium text-fg truncate">
                               {cheapest.name}
                             </span>
-                            <span className="text-xs md:text-[11px] text-white/50 shrink-0">
+                            <span className="text-xs md:text-[11px] text-fg/50 shrink-0">
                               · {getBillingCycleName(cheapest)}
                             </span>
                           </div>
                         </div>
                       </div>
                       <div className="flex flex-col items-end shrink-0">
-                        <span className="text-xs 2xl:text-sm font-semibold text-neutral-100">
+                        <span className="text-xs 2xl:text-sm font-semibold text-fg">
                           {formatCurrency(
                             getMonthlyAmount(cheapest, toDefaultCurrency),
                             currency,
                           )}
                         </span>
-                        <span className="text-[11px] md:text-[10px] 2xl:text-[11px] text-white/40">
+                        <span className="text-[11px] md:text-[10px] 2xl:text-[11px] text-fg/40">
                           {formatCurrency(
                             calculateDailyCost(
                               getMonthlyAmount(cheapest, toDefaultCurrency),
@@ -291,15 +292,15 @@ export default function Analytics() {
             <div className="lg:col-span-3">
               <div className="flex flex-col h-full">
                 <div className="flex justify-between items-end mb-3 px-1">
-                  <h3 className="text-sm font-medium text-neutral-400 uppercase tracking-wider">
+                  <h3 className="text-sm font-medium text-fg-3">
                     Billing Cycles Split
                   </h3>
-                  <span className="text-[11px] md:text-[10px] text-neutral-500 uppercase tracking-wider font-medium">
+                  <span className="text-[11px] md:text-[10px] text-fg-4 font-medium">
                     Monthly share
                   </span>
                 </div>
 
-                <div className="bg-[#121212]/40 border border-white/5 rounded-xl p-6 flex flex-col items-center justify-between min-h-95 h-full">
+                <div className="bg-surface/40 border border-fg/5 rounded-xl p-6 flex flex-col items-center justify-between min-h-95 h-full">
                   {/* Recharts Pie Chart */}
                   <div className="w-full max-w-60 relative my-2">
                     <ResponsiveContainer width="100%" aspect={1}>
@@ -323,35 +324,35 @@ export default function Analytics() {
                             formatCurrency(Number(value ?? 0), currency)
                           }
                           contentStyle={{
-                            backgroundColor: "rgba(18, 18, 18, 0.95)",
-                            border: "1px solid rgba(255,255,255,0.05)",
+                            backgroundColor: "rgb(38 34 27 / 0.95)",
+                            border: "1px solid rgb(239 232 216 / 0.08)",
                             borderRadius: "8px",
                             fontSize: "12px",
                           }}
-                          itemStyle={{ color: "#e5e5e5" }}
+                          itemStyle={{ color: "#efe8d8" }}
                         />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
 
                   {/* Progress-bars */}
-                  <div className="w-full space-y-4 pt-6 border-t border-white/5 mt-2">
+                  <div className="w-full space-y-4 pt-6 border-t border-fg/5 mt-2">
                     {monthlyCyclesTotal > 0 && (
                       <div className="space-y-1.5">
                         <div className="flex justify-between text-xs">
-                          <span className="font-medium text-neutral-300">
+                          <span className="font-medium text-fg-2">
                             Monthly Expenses
                           </span>
-                          <span className="text-neutral-400">
+                          <span className="text-fg-3">
                             {formatCurrency(monthlyCyclesTotal, currency)}
-                            <span className="text-neutral-600 text-[11px] md:text-[10px] font-semibold ml-1">
+                            <span className="text-fg-5 text-[11px] md:text-[10px] font-semibold ml-1">
                               {getPercent(monthlyCyclesTotal)}%
                             </span>
                           </span>
                         </div>
-                        <div className="w-full h-1 bg-white/2 border border-white/5 rounded-full overflow-hidden">
+                        <div className="w-full h-1 bg-fg/2 border border-fg/5 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-indigo-500 rounded-full"
+                            className="h-full bg-pear rounded-full"
                             style={{
                               width: `${getPercent(monthlyCyclesTotal)}%`,
                             }}
@@ -363,19 +364,19 @@ export default function Analytics() {
                     {yearlyCyclesTotal > 0 && (
                       <div className="space-y-1.5">
                         <div className="flex justify-between text-xs">
-                          <span className="font-medium text-neutral-300">
+                          <span className="font-medium text-fg-2">
                             Yearly (Converted to Month)
                           </span>
-                          <span className="text-neutral-400">
+                          <span className="text-fg-3">
                             {formatCurrency(yearlyCyclesTotal, currency)}
-                            <span className="text-neutral-600 text-[11px] md:text-[10px] font-semibold ml-1">
+                            <span className="text-fg-5 text-[11px] md:text-[10px] font-semibold ml-1">
                               {getPercent(yearlyCyclesTotal)}%
                             </span>
                           </span>
                         </div>
-                        <div className="w-full h-1 bg-white/2 border border-white/5 rounded-full overflow-hidden">
+                        <div className="w-full h-1 bg-fg/2 border border-fg/5 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-indigo-600 rounded-full"
+                            className="h-full bg-peel-shade rounded-full"
                             style={{
                               width: `${getPercent(yearlyCyclesTotal)}%`,
                             }}
@@ -387,19 +388,19 @@ export default function Analytics() {
                     {weeklyCyclesTotal > 0 && (
                       <div className="space-y-1.5">
                         <div className="flex justify-between text-xs">
-                          <span className="font-medium text-neutral-300">
+                          <span className="font-medium text-fg-2">
                             Weekly Expenses
                           </span>
-                          <span className="text-neutral-400">
+                          <span className="text-fg-3">
                             {formatCurrency(weeklyCyclesTotal, currency)}
-                            <span className="text-neutral-600 text-[11px] md:text-[10px] font-semibold ml-1">
+                            <span className="text-fg-5 text-[11px] md:text-[10px] font-semibold ml-1">
                               {getPercent(weeklyCyclesTotal)}%
                             </span>
                           </span>
                         </div>
-                        <div className="w-full h-1 bg-white/2 border border-white/5 rounded-full overflow-hidden">
+                        <div className="w-full h-1 bg-fg/2 border border-fg/5 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-indigo-800 rounded-full"
+                            className="h-full bg-pear-dark rounded-full"
                             style={{
                               width: `${getPercent(weeklyCyclesTotal)}%`,
                             }}
@@ -411,19 +412,19 @@ export default function Analytics() {
                     {twentyEightDayCyclesTotal > 0 && (
                       <div className="space-y-1.5">
                         <div className="flex justify-between text-xs">
-                          <span className="font-medium text-neutral-300">
+                          <span className="font-medium text-fg-2">
                             Every 28 days (Converted to Month)
                           </span>
-                          <span className="text-neutral-400">
+                          <span className="text-fg-3">
                             {formatCurrency(twentyEightDayCyclesTotal, currency)}
-                            <span className="text-neutral-600 text-[11px] md:text-[10px] font-semibold ml-1">
+                            <span className="text-fg-5 text-[11px] md:text-[10px] font-semibold ml-1">
                               {getPercent(twentyEightDayCyclesTotal)}%
                             </span>
                           </span>
                         </div>
-                        <div className="w-full h-1 bg-white/2 border border-white/5 rounded-full overflow-hidden">
+                        <div className="w-full h-1 bg-fg/2 border border-fg/5 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-indigo-700 rounded-full"
+                            className="h-full bg-stem rounded-full"
                             style={{
                               width: `${getPercent(twentyEightDayCyclesTotal)}%`,
                             }}

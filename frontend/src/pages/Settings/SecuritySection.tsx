@@ -70,32 +70,32 @@ export default function SecuritySection() {
 
   return (
     <div className="mb-8 max-w-2xl">
-      <h3 className="text-lg font-medium text-white mb-4">Security</h3>
+      <h3 className="text-lg font-medium text-fg mb-4">Security</h3>
 
-      <div className="bg-[#121212]/40 border border-white/5 rounded-xl p-4">
+      <div className="bg-surface/40 border border-fg/5 rounded-xl p-4">
         {!isPasswordEditing ? (
           <div className="flex justify-between items-center gap-3">
             <div>
-              <p className="text-sm font-medium text-neutral-200">Password</p>
-              <p className="text-xs text-neutral-500 mt-0.5">
+              <p className="text-sm font-medium text-fg">Password</p>
+              <p className="text-xs text-fg-4 mt-0.5">
                 Change your password to keep your account secure.
               </p>
             </div>
             <button
               onClick={() => setIsPasswordEditing(true)}
-              className="shrink-0 px-3 py-3 md:py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-xs font-medium text-neutral-200 transition-colors cursor-pointer"
+              className="shrink-0 px-3 py-3 md:py-1.5 bg-fg/5 hover:bg-fg/10 border border-fg/10 rounded-lg text-xs font-medium text-fg transition-colors cursor-pointer"
             >
               Change Password
             </button>
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <p className="text-sm font-medium text-neutral-200">
+            <p className="text-sm font-medium text-fg">
               Change Password
             </p>
 
             {passwordErrors.length > 0 && (
-              <div className="text-red-400 text-xs space-y-1">
+              <div className="text-danger text-xs space-y-1">
                 {passwordErrors.map((err, i) => (
                   <div key={i}>• {err}</div>
                 ))}
@@ -104,7 +104,7 @@ export default function SecuritySection() {
 
             <div className="flex flex-col gap-3 max-w-sm">
               <input
-                className="bg-[#161616] border border-white/10 rounded-lg px-3 py-2 text-sm text-neutral-200 focus:outline-none focus:border-indigo-500/50 placeholder-neutral-600 transition-colors"
+                className="bg-raised border border-fg/10 rounded-lg px-3 py-2 text-sm text-fg focus:outline-none focus:border-pear/50 placeholder-fg-5 transition-colors"
                 name="Current Password"
                 type="password"
                 value={currentPassword}
@@ -113,7 +113,7 @@ export default function SecuritySection() {
                 autoComplete="current-password"
               />
               <input
-                className="bg-[#161616] border border-white/10 rounded-lg px-3 py-2 text-sm text-neutral-200 focus:outline-none focus:border-indigo-500/50 placeholder-neutral-600 transition-colors"
+                className="bg-raised border border-fg/10 rounded-lg px-3 py-2 text-sm text-fg focus:outline-none focus:border-pear/50 placeholder-fg-5 transition-colors"
                 name="New Password"
                 type="password"
                 value={newPassword}
@@ -121,7 +121,7 @@ export default function SecuritySection() {
                 onChange={(e) => setNewPassword(e.target.value)}
                 autoComplete="new-password"
               />
-              <span className="text-neutral-500 text-xs">
+              <span className="text-fg-4 text-xs">
                 Min 8 characters, 1 uppercase, 1 number
               </span>
             </div>
@@ -130,7 +130,7 @@ export default function SecuritySection() {
               <button
                 onClick={handleSavePassword}
                 disabled={passwordMutation.isPending}
-                className="px-4 py-3 md:py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-xs font-medium text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="px-4 py-3 md:py-1.5 bg-fg/5 hover:bg-fg/10 border border-fg/10 rounded-lg text-xs font-medium text-fg transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {passwordMutation.isPending ? "Saving..." : "Save Password"}
               </button>
@@ -142,7 +142,7 @@ export default function SecuritySection() {
                   setNewPassword("");
                 }}
                 disabled={passwordMutation.isPending}
-                className="px-4 py-3 md:py-1.5 rounded-lg text-xs font-medium text-neutral-400 hover:text-white hover:bg-white/5 transition-colors disabled:opacity-50 cursor-pointer"
+                className="px-4 py-3 md:py-1.5 rounded-lg text-xs font-medium text-fg-3 hover:text-fg hover:bg-fg/5 transition-colors disabled:opacity-50 cursor-pointer"
               >
                 Cancel
               </button>

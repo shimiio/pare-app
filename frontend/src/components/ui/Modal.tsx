@@ -17,7 +17,7 @@ export default function Modal({
       onClick={onClose}
     >
       <div
-        className={`bg-[#0c0c0c]/90 md:bg-[#0c0c0c]/40 backdrop-blur-md border border-b-0 md:border-b border-white/5 rounded-t-2xl md:rounded-2xl max-h-[90dvh] md:max-h-full overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] md:pb-0 ${isClosing ? "animate-modalOut" : "animate-modalIn"} ${className}`}
+        className={`bg-canvas/90 md:bg-canvas/40 backdrop-blur-md border border-b-0 md:border-b border-fg/5 rounded-t-2xl md:rounded-2xl max-h-[90dvh] md:max-h-full overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] md:pb-0 ${isClosing ? "animate-modalOut" : "animate-modalIn"} ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
         {children}

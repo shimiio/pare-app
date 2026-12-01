@@ -19,12 +19,12 @@ export default function DangerZoneSection() {
 
   return (
     <div className="max-w-2xl">
-      <h3 className="text-lg font-medium text-red-500 mb-4">Danger Zone</h3>
+      <h3 className="text-lg font-medium text-danger mb-4">Danger Zone</h3>
 
-      <div className="border border-red-900/30 bg-red-950/5 rounded-xl p-4 flex items-center justify-between gap-3">
+      <div className="border border-danger/30 bg-danger/5 rounded-xl p-4 flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-red-200">Delete Account</p>
-          <p className="text-xs text-neutral-500 mt-0.5">
+          <p className="text-sm font-medium text-danger">Delete Account</p>
+          <p className="text-xs text-fg-4 mt-0.5">
             Permanently remove your account and all subscription data.
           </p>
         </div>
@@ -39,7 +39,7 @@ export default function DangerZoneSection() {
               deleteMutation.mutate();
             }
           }}
-          className="shrink-0 px-4 py-3 md:py-2 bg-red-950/20 hover:bg-red-900/40 border border-red-500/30 hover:border-red-500/50 rounded-lg text-xs font-medium text-red-400 transition-colors cursor-pointer"
+          className="shrink-0 px-4 py-3 md:py-2 bg-danger/20 hover:bg-danger/40 border border-danger/30 hover:border-danger/50 rounded-lg text-xs font-medium text-danger transition-colors cursor-pointer"
         >
           Delete Account
         </button>
