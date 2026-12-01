@@ -121,7 +121,7 @@ export default function Subscriptions() {
             <Button onClick={() => setModal("create")} variant="primary" size="sm">
               <Plus size={12} strokeWidth={2} />
               <span>
-                Add<span className="hidden md:inline"> Subscription</span>
+                Add<span className="hidden md:inline"> subscription</span>
               </span>
             </Button>
           </div>

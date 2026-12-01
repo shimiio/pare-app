@@ -3,6 +3,7 @@ import {
   type BillingCycleValue,
   type Subscription,
 } from "../types";
+import { nthPayment, utcDay } from "./analyticsUtils";
 
 // price input validation
 export const sanitizePriceInput = (value: string): string | null => {
@@ -12,7 +13,9 @@ export const sanitizePriceInput = (value: string): string | null => {
   return null;
 };
 
-// calculate the next billing date between start date and cycle
+// The first payment after today, counted from the start date. Counting every payment from
+// the start (not from the previous one) keeps the day: 31 Jan, 28 Feb, 31 Mar. Stepping
+// from the previous date would turn 31 Jan + 1 month into 3 March.
 export const calculateNextBilling = (
   startDateStr: string,
   cycle: BillingCycleValue,
@@ -20,40 +23,17 @@ export const calculateNextBilling = (
 ): string => {
   if (!startDateStr) return "";
 
-  const [year, month, day] = startDateStr.split("-").map(Number);
-  const nextBilling = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
-
-  const todayUTC = new Date(
-    Date.UTC(
-      referenceDate.getUTCFullYear(),
-      referenceDate.getUTCMonth(),
-      referenceDate.getUTCDate(),
-      12,
-      0,
-      0,
-    ),
-  );
-
-  while (nextBilling <= todayUTC) {
-    if (cycle === BillingCycle.Monthly) {
-      nextBilling.setUTCMonth(nextBilling.getUTCMonth() + 1);
-    } else if (cycle === BillingCycle.Yearly) {
-      nextBilling.setUTCFullYear(nextBilling.getUTCFullYear() + 1);
-    } else if (cycle === BillingCycle.Weekly) {
-      nextBilling.setUTCDate(nextBilling.getUTCDate() + 7);
-    } else if (cycle === BillingCycle.EveryTwentyEightDays) {
-      nextBilling.setUTCDate(nextBilling.getUTCDate() + 28);
-    } else {
-      break;
-    }
-  }
-
-  const yyyy = nextBilling.getUTCFullYear();
-  const mm = String(nextBilling.getUTCMonth() + 1).padStart(2, "0");
-  const dd = String(nextBilling.getUTCDate()).padStart(2, "0");
-
-  return `${yyyy}-${mm}-${dd}`;
+  const today = utcDay(referenceDate);
+  let k = 0;
+  // 10000 weekly payments are about 190 years: a safety limit, not a real case
+  while (k < 10000 && nthPayment(startDateStr, cycle, k) <= today) k++;
+  return new Date(nthPayment(startDateStr, cycle, k)).toISOString().slice(0, 10);
 };
+
+// Today's date in the user's time zone as yyyy-mm-dd, the value a date input expects.
+// toISOString() would give the UTC date, which is yesterday just after midnight in Europe.
+export const todayIso = (now: Date = new Date()): string =>
+  new Date(utcDay(now)).toISOString().slice(0, 10);
 
 // format the next billing
 export const formatNextBilling = (isoDate: string): string => {

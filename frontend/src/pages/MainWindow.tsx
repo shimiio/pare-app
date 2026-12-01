@@ -31,11 +31,11 @@ export default function MainWindow() {
             className="backdrop-blur-xs"
             onClick={() => setModal("login")}
           >
-            Log In
+            Log in
           </Button>
 
           <Button variant="primary" onClick={() => setModal("signup")}>
-            Sign Up
+            Sign up
           </Button>
         </div>
 
@@ -109,8 +109,8 @@ export default function MainWindow() {
 
       <Credits />
 
-      {modal == "login" && <LoginModal onClose={() => setModal(null)} />}
-      {modal == "signup" && <SignupModal onClose={() => setModal(null)} />}
+      {modal == "login" && <LoginModal onClose={() => setModal(null)} onSwitch={() => setModal("signup")} />}
+      {modal == "signup" && <SignupModal onClose={() => setModal(null)} onSwitch={() => setModal("login")} />}
     </div>
   );
 }

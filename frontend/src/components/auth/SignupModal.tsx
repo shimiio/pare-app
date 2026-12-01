@@ -1,18 +1,21 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { X } from "lucide-react";
-import axios from "axios";
 import Modal from "../ui/Modal";
+import Logo from "#components/ui/Logo";
+import Button from "#components/ui/Button";
+import { Field, FormErrors } from "#components/ui/Form";
+import { INPUT, MODAL_BODY, MODAL_FOOTER } from "../ui/surfaces";
 import { register } from "../../api/auth";
 import { useAuthStore } from "../../store/useAuthStore";
-import Button from "#components/ui/Button";
+import { getErrorMessages } from "../../utils/errorUtils";
 
 type Props = {
   onClose: () => void;
+  onSwitch?: () => void; // to the log-in form
 };
 
-export default function SignupModal({ onClose }: Props) {
+export default function SignupModal({ onClose, onSwitch }: Props) {
   const [isClosing, setIsClosing] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -26,96 +29,42 @@ export default function SignupModal({ onClose }: Props) {
     setTimeout(() => onClose(), 200);
   };
 
-  // mutation
   const mutation = useMutation({
-    mutationFn: ({
-      name,
-      email,
-      password,
-    }: {
-      name: string;
-      email: string;
-      password: string;
-    }) => register(name, email, password),
+    mutationFn: () => register(name, email, password),
     onSuccess: (response) => {
       setToken(response.data.jwtToken);
       navigate("/dashboard");
       onClose();
     },
-    onError: (error: unknown) => {
-      if (axios.isAxiosError(error) && error.response?.data) {
-        const responseData = error.response.data;
-
-        // 1. Checking domain error (string from your UnauthorizedException)
-        if (responseData.error && typeof responseData.error === "string") {
-          setErrors([responseData.error]);
-        }
-        // 2. Checking validation errors (object with arrays)
-        else if (
-          responseData.errors &&
-          typeof responseData.errors === "object"
-        ) {
-          // Object.values gets the arrays ["Too short"], and flat() merges them into one
-          setErrors(Object.values(responseData.errors).flat() as string[]);
-        } else {
-          setErrors(["An unexpected error occurred. Please try again."]);
-        }
-      }
-    },
+    onError: (error) => setErrors(getErrorMessages(error)),
   });
 
-  // handle
-  const handleSignup = async (e: React.SubmitEvent) => {
+  const handleSignup = (e: React.FormEvent) => {
     e.preventDefault();
-    mutation.mutate({ name, email, password });
+    mutation.mutate();
   };
 
   return (
     <Modal
+      title="Create an account"
+      icon={<Logo scale={2} />}
       onClose={handleClose}
       isClosing={isClosing}
-      className="md:max-w-sm w-full"
+      className="md:max-w-sm"
     >
-      <form
-        onSubmit={handleSignup}
-        className="flex flex-col w-full text-left select-none"
-      >
-        {/* HEADER */}
-        <div className="p-4 pt-5 px-6 flex justify-between items-center border-b border-fg/5">
-          <h3 className="text-sm font-semibold text-fg-3 px-1">
-            Sign Up
-          </h3>
-          <button
-            type="button"
-            onClick={handleClose}
-            className="p-3 -m-3 text-fg-4 hover:text-fg transition-colors cursor-pointer"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* FORM CONTENT */}
-        <div className="p-6 space-y-4">
-          {/* Name */}
-          <div className="flex flex-col">
-            <label className="text-[11px] md:text-[10px] font-semibold text-fg-4 px-1 mb-0.5 2xl:mb-1">
-              Name
-            </label>
+      <form onSubmit={handleSignup} className="flex flex-col text-left">
+        <div className={MODAL_BODY}>
+          <Field label="Name">
             <input
               name="name"
               value={name}
-              placeholder="Name"
+              placeholder="What should we call you?"
               onChange={(e) => setName(e.target.value)}
               autoComplete="name"
-              className="w-full bg-surface/50 border border-fg/5 rounded-xl py-2.5 px-4 text-xs 2xl:text-sm text-fg placeholder:text-fg-5 focus:outline-none focus:border-pear/50 transition-all"
+              className={INPUT}
             />
-          </div>
-
-          {/* Email */}
-          <div className="flex flex-col">
-            <label className="text-[11px] md:text-[10px] font-semibold text-fg-4 px-1 mb-0.5 2xl:mb-1">
-              Email address
-            </label>
+          </Field>
+          <Field label="Email">
             <input
               name="email"
               inputMode="email"
@@ -123,53 +72,38 @@ export default function SignupModal({ onClose }: Props) {
               autoCorrect="off"
               spellCheck={false}
               value={email}
-              placeholder="email@gmail.com"
+              placeholder="you@example.com"
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="username"
-              className="w-full bg-surface/50 border border-fg/5 rounded-xl py-2.5 px-4 text-xs 2xl:text-sm text-fg placeholder:text-fg-5 focus:outline-none focus:border-pear/50 transition-all"
+              className={INPUT}
             />
-          </div>
-
-          {/* Password */}
-          <div className="flex flex-col">
-            <label className="text-[11px] md:text-[10px] font-semibold text-fg-4 mb-0.5 2xl:px-1">
-              Password
-            </label>
-            <div>
-              <input
-                type="password"
-                name="password"
-                value={password}
-                placeholder="••••••••"
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="new-password"
-                className="w-full bg-surface/50 border border-fg/5 rounded-xl py-2.5 px-4 text-xs 2xl:text-sm text-fg placeholder:text-fg-5 focus:outline-none focus:border-pear/50 transition-all [&::-ms-reveal]:invert [&::-ms-reveal]:opacity-60 [&::-webkit-credentials-store-indicator]:invert"
-              />
-              <span className="text-fg/40 text-[11px] md:text-[10px] 2xl:text-xs pl-3">
-                Min 8 characters, 1 uppercase, 1 number
-              </span>
-            </div>
-          </div>
+          </Field>
+          <Field label="Password" hint="At least 8 characters, with an uppercase letter and a number">
+            <input
+              type="password"
+              name="password"
+              value={password}
+              placeholder="••••••••"
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
+              className={`${INPUT} [&::-ms-reveal]:invert [&::-ms-reveal]:opacity-60`}
+            />
+          </Field>
         </div>
 
-        {/* FOOTER & ACTIONS */}
-        <div className="p-5 border-t border-fg/5 bg-canvas/70">
-          {errors.length > 0 && (
-            <div className="mb-4 p-3 bg-danger/10 border border-danger/20 rounded-lg text-danger text-xs space-y-1">
-              {errors.map((err, i) => (
-                <div key={i}>• {err}</div>
-              ))}
-            </div>
-          )}
-
-          <Button
-            type="submit"
-            disabled={mutation.isPending}
-            variant="primary"
-            size="lg"
-          >
-            {mutation.isPending ? "Logging in..." : "Sign Up"}
+        <div className={MODAL_FOOTER}>
+          <FormErrors errors={errors} />
+          <Button type="submit" disabled={mutation.isPending} variant="primary" size="lg">
+            {mutation.isPending ? "Creating account…" : "Create account"}
           </Button>
+          {onSwitch && (
+            <p className="text-center text-sm text-fg-4">
+              Already have one?{" "}
+              <button type="button" onClick={onSwitch} className="text-pear hover:text-pear-light cursor-pointer">
+                Log in
+              </button>
+            </p>
+          )}
         </div>
       </form>
     </Modal>

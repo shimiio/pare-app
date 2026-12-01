@@ -12,3 +12,11 @@ export const SERIES_COLORS = [
   "bg-stem",
 ];
 export const OTHER_COLOR = "bg-fg/15";
+
+// One look for every text field: a dark well in the card, a pear edge while typing
+export const INPUT =
+  "w-full bg-ink/40 border border-fg/10 rounded-xl px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-5 outline-none transition-colors hover:border-fg/20 focus:border-pear/60 focus:bg-ink/60 disabled:opacity-50";
+
+// The two parts of a form in a modal: the fields, then a footer with errors and actions
+export const MODAL_BODY = "flex flex-col gap-5 px-5 md:px-6 pb-6";
+export const MODAL_FOOTER = "flex flex-col gap-3 px-5 md:px-6 py-4 border-t border-fg/6 bg-ink/25";
