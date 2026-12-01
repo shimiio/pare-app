@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Star } from "lucide-react";
+import ServiceIcon from "#components/subscriptions/ServiceIcon";
 import CreateSubscriptionModal from "../components/subscriptions/CreateSubscriptionModal";
 import { useSubscriptions } from "../hooks/useSubscriptions";
 import {
@@ -16,7 +16,6 @@ import {
 } from "../utils/subscriptionUtils";
 import { useCurrencyConverter } from "../hooks/useCurrencyConverter";
 import { formatCurrency } from "../utils/formatUtils";
-import { getDomain } from "../utils/formatUtils";
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts";
 import NoActiveSubscriptions from "#components/ui/NoActiveSubscriptions";
 import LoadingState from "#components/ui/LoadingState";
@@ -189,15 +188,7 @@ export default function Analytics() {
                   {mostExpensive && (
                     <div className="p-3.5 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        {mostExpensive.serviceUrl.length > 3 ? (
-                          <img
-                            src={`https://www.google.com/s2/favicons?domain=${getDomain(mostExpensive.serviceUrl)}&sz=64`}
-                            width={24}
-                            className="rounded-sm shrink-0"
-                          />
-                        ) : (
-                          <Star className="w-6 h-6 text-pear shrink-0" />
-                        )}
+                        <ServiceIcon subscription={mostExpensive} />
                         <div className="flex flex-col gap-0.5 min-w-0">
                           <span className="text-[11px] md:text-[10px] text-danger font-semibold">
                             Most Expensive
@@ -240,15 +231,7 @@ export default function Analytics() {
                   {cheapest && active.length > 1 && (
                     <div className="p-3.5 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        {cheapest.serviceUrl.length > 3 ? (
-                          <img
-                            src={`https://www.google.com/s2/favicons?domain=${getDomain(cheapest.serviceUrl)}&sz=64`}
-                            width={24}
-                            className="rounded-sm shrink-0"
-                          />
-                        ) : (
-                          <Star className="w-6 h-6 text-pear shrink-0" />
-                        )}
+                        <ServiceIcon subscription={cheapest} />
                         <div className="flex flex-col gap-0.5 min-w-0">
                           <span className="text-[11px] md:text-[10px] text-pear font-semibold">
                             Cheapest

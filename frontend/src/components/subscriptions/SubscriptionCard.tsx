@@ -1,10 +1,10 @@
-import { Star } from "lucide-react";
+import ServiceIcon from "./ServiceIcon";
 import {
   BILLING_CYCLE_NAMES,
   BillingCycle,
   type Subscription,
 } from "../../types";
-import { formatCurrency, getDomain } from "../../utils/formatUtils";
+import { formatCurrency } from "../../utils/formatUtils";
 import {
   formatDaysUntil,
   getDaysUtil,
@@ -55,15 +55,7 @@ export default function SubscriptionCard({
       className="flex flex-row justify-between gap-3 p-3 px-4 md:px-6 2x:mx-5 hover:bg-fg/2 duration-200 cursor-pointer"
     >
       <div className="flex flex-row gap-3.5 items-center min-w-0">
-        {subscription.serviceUrl.length > 3 ? (
-          <img
-            src={`https://www.google.com/s2/favicons?domain=${getDomain(subscription.serviceUrl)}&sz=64`}
-            width={24}
-            className="rounded-sm shrink-0"
-          />
-        ) : (
-          <Star className="w-6 h-6 text-pear shrink-0" />
-        )}
+        <ServiceIcon subscription={subscription} />
 
         <div className="flex flex-col items-start min-w-0">
           <span className="text-fg text-sm 2xl:text-base truncate max-w-full">

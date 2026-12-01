@@ -6,6 +6,7 @@ import {
   getMonthlyAmount,
   getYearlyExpenses,
   getMonthlyExpenses,
+  getBillingCycleSpan,
 } from "./subscriptionUtils";
 
 const createSubscription = (partial: Partial<Subscription>): Subscription => ({
@@ -162,5 +163,48 @@ describe("Subscription Expenses Calculations", () => {
 
       expect(getYearlyExpenses(subs, mockToDefaultCurrency)).toBe(1320);
     });
+  });
+});
+
+describe("getBillingCycleSpan", () => {
+  const at = (iso: string) => new Date(`${iso}T15:00:00`);
+
+  it("should be halfway through a 30-day month on day 15", () => {
+    const sub = { nextBillingDate: "2026-12-01", billingCycle: BillingCycle.Monthly };
+    const span = getBillingCycleSpan(sub, at("2026-11-16"));
+    expect(span.start.toISOString().slice(0, 10)).toBe("2026-11-01");
+    expect(span.progress).toBe(0.5);
+  });
+
+  it("should step a month back to the last day of a shorter month", () => {
+    const sub = { nextBillingDate: "2026-03-31", billingCycle: BillingCycle.Monthly };
+    expect(getBillingCycleSpan(sub, at("2026-03-01")).start.toISOString().slice(0, 10)).toBe(
+      "2026-02-28",
+    );
+  });
+
+  it("should step a month back across the new year", () => {
+    const sub = { nextBillingDate: "2027-01-10", billingCycle: BillingCycle.Monthly };
+    expect(getBillingCycleSpan(sub, at("2027-01-01")).start.toISOString().slice(0, 10)).toBe(
+      "2026-12-10",
+    );
+  });
+
+  it("should use a year, 7 days and 28 days for the other cycles", () => {
+    const next = "2026-12-29";
+    const start = (billingCycle: Subscription["billingCycle"]) =>
+      getBillingCycleSpan({ nextBillingDate: next, billingCycle }, at("2026-12-28"))
+        .start.toISOString()
+        .slice(0, 10);
+    expect(start(BillingCycle.Yearly)).toBe("2025-12-29");
+    expect(start(BillingCycle.Weekly)).toBe("2026-12-22");
+    expect(start(BillingCycle.EveryTwentyEightDays)).toBe("2026-12-01");
+  });
+
+  it("should be fully peeled on the payment day and stay within 0..1", () => {
+    const sub = { nextBillingDate: "2026-12-08", billingCycle: BillingCycle.Weekly };
+    expect(getBillingCycleSpan(sub, at("2026-12-08")).progress).toBe(1);
+    expect(getBillingCycleSpan(sub, at("2026-12-20")).progress).toBe(1);
+    expect(getBillingCycleSpan(sub, at("2026-11-20")).progress).toBe(0);
   });
 });
