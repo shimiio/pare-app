@@ -1,12 +1,13 @@
-// get the number of days between two dates
-export const getDaysUtil = (date: string): number => {
-  const today = new Date();
-  const target = new Date(date);
+import { utcDay } from "./analyticsUtils";
 
-  const diffMs = target.getTime() - today.getTime();
-  const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-  return diffDays;
+// Whole calendar days from today (in the user's time zone) to a yyyy-mm-dd date.
+// Compares dates, not moments: subtracting "now" from the date's UTC midnight and rounding
+// up gave one day too many between local midnight and 01:00 (02:00 in summer) in Europe.
+export const getDaysUtil = (date: string, now: Date = new Date()): number => {
+  const [y, m, d] = date.slice(0, 10).split("-").map(Number);
+  return Math.round((Date.UTC(y, m - 1, d) - utcDay(now)) / DAY_MS);
 };
 
 // "today", "tomorrow", "in 3 days" ("yesterday", "3 days ago" for a date already passed).

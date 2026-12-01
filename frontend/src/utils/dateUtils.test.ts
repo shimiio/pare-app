@@ -19,8 +19,14 @@ describe("getDaysUtil", () => {
     expect(getDaysUtil("2026-06-02")).toBe(0);
   });
 
-  it("should return -33 days for date 32 days in the past", () => {
+  it("should return -32 days for date 32 days in the past", () => {
     expect(getDaysUtil("2026-05-01")).toBe(-32);
+  });
+
+  it("should count calendar days just after local midnight", () => {
+    // 00:30 local time on 2 Dec; east of UTC it is still 1 Dec in UTC
+    expect(getDaysUtil("2026-12-09", new Date(2026, 11, 2, 0, 30))).toBe(7);
+    expect(getDaysUtil("2026-12-02", new Date(2026, 11, 2, 23, 59))).toBe(0);
   });
 });
 

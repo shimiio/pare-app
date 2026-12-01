@@ -23,7 +23,9 @@ public sealed class RenewalJob(AppDbContext db, ILogger<RenewalJob> logger)
 
         foreach (var subscription in subscriptions)
         {
-            subscription.NextBillingDate = subscription.CalculateNextBillingDate();
+            // The first payment after today, so a subscription the job missed for a few
+            // cycles (server down) catches up at once instead of one cycle per run
+            subscription.NextBillingDate = subscription.CalculateNextBillingDate(after: today);
 
             logger.LogInformation(
                 "RenewalJob: renewed subscription {Id} for user {UserId}, next billing {Date}",

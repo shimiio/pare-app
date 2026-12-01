@@ -185,15 +185,19 @@ export default function SubscriptionForm({ initial, errors, onSubmit, actions }:
           />
         </Field>
 
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-pear/15 bg-pear/5 px-3.5 py-3 text-sm">
-          <span className="text-fg-3">Next payment</span>
-          {nextBilling && daysToNext !== null ? (
-            <span className="text-right text-fg">
-              {longDate(nextBilling)}
-              <span className="text-fg-4"> · {formatDaysUntil(daysToNext)}</span>
+        {/* Label and date stacked, "in N days" on the right: the line stays short enough
+            for a narrow phone whichever cycle is picked, instead of wrapping word by word */}
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-pear/15 bg-pear/5 px-3.5 py-2.5">
+          <div className="min-w-0">
+            <p className="text-xs text-fg-3">Next payment</p>
+            <p className="text-sm text-fg">
+              {nextBilling ? longDate(nextBilling) : "Pick a start date"}
+            </p>
+          </div>
+          {daysToNext !== null && (
+            <span className="shrink-0 whitespace-nowrap rounded-lg bg-pear/10 px-2 py-1 text-xs font-medium text-pear">
+              {formatDaysUntil(daysToNext)}
             </span>
-          ) : (
-            <span className="text-fg-4">Pick a start date</span>
           )}
         </div>
       </div>
