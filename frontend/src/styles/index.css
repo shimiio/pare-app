@@ -84,51 +84,6 @@
   animation: fadeOut 0.3s ease-out;
 }
 
-/* App background: warm dark, grain, and two dim glows (pear green and peel cream) that drift
-   very slowly. The glows live on a pseudo-element moved with transform only, so the browser
-   animates them on the GPU without repainting the page; this is why it can replace the
-   three.js Silk canvas on phones too. */
-.app-bg {
-  background-color: var(--color-canvas);
-  overflow: hidden;
-}
-
-.app-bg::before {
-  content: "";
-  position: absolute;
-  inset: -25%;
-  background-image:
-    radial-gradient(ellipse 40% 30% at 22% 28%, rgb(143 191 58 / 0.09), transparent 70%),
-    radial-gradient(ellipse 35% 28% at 78% 62%, rgb(242 232 196 / 0.06), transparent 70%),
-    radial-gradient(ellipse 45% 25% at 40% 95%, rgb(79 122 31 / 0.1), transparent 70%);
-  animation: bgDrift 60s ease-in-out infinite alternate;
-}
-
-/* Grain, drawn by public/grain.svg and tiled, on top of the glows so it breaks up their
-   banding. A file, not a data: URI: the production CSP only allows images from 'self'. */
-.app-bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url("/grain.svg");
-  opacity: 0.6;
-}
-
-@keyframes bgDrift {
-  from {
-    transform: translate3d(-4%, -3%, 0) rotate(-4deg);
-  }
-  to {
-    transform: translate3d(4%, 3%, 0) rotate(4deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .app-bg::before {
-    animation: none;
-  }
-}
-
 /* Pixel art keeps hard edges when scaled: show it only at whole multiples of its size */
 .pixelated {
   image-rendering: pixelated;

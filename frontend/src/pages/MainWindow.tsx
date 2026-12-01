@@ -3,6 +3,8 @@ import { Bell, Euro, ChartNoAxesColumn, Lock } from "lucide-react";
 import Brand from "#components/ui/Brand";
 import LoginModal from "#components/auth/LoginModal";
 import SignupModal from "#components/auth/SignupModal";
+import Button from "#components/ui/Button";
+import Logo from "#components/ui/Logo";
 
 export default function MainWindow() {
   const [modal, setModal] = useState<"login" | "signup" | null>(null);
@@ -17,24 +19,23 @@ export default function MainWindow() {
           <p>more than you think.</p>
         </div>
 
-        <p className="mb-11.5 text-fg-3 text-center text-sm">
-          A subscription manager that shows exactly what you're paying for.
+        <p className="mb-11.5 text-fg-3 text-center text-sm max-w-xs md:max-w-none">
+          See every subscription in one place, and peel your spending down to
+          what you actually use.
         </p>
 
         <div className="flex gap-3 mb-4 2xl:mb-5">
-          <button
-            className="px-4 py-2 border backdrop-blur-xs border-fg/10 bg-surface/40 hover:bg-fg/5 duration-150 rounded-lg shadow-md shadow-black/5 cursor-pointer"
+          <Button
+            variant="secondary"
+            className="backdrop-blur-xs"
             onClick={() => setModal("login")}
           >
             Log In
-          </button>
+          </Button>
 
-          <button
-            className="px-4 py-2 bg-pear text-ink hover:bg-pear-light rounded-lg font-medium duration-150 shadow-md shadow-pear/10 cursor-pointer"
-            onClick={() => setModal("signup")}
-          >
+          <Button variant="primary" onClick={() => setModal("signup")}>
             Sign Up
-          </button>
+          </Button>
         </div>
 
         <div className="flex flex-col text-center text-xs text-fg-4 mb-12 2xl:mb-15">
@@ -89,6 +90,20 @@ export default function MainWindow() {
             </div>
           </div>
         </div>
+
+        {/* The logo is hard to read on its own, so the first visit explains it */}
+        <section className="mt-10 2xl:mt-12 flex items-center gap-5 w-full md:max-w-[38rem] p-5 bg-surface/60 border border-fg/8 rounded-2xl">
+          <Logo scale={6} className="hidden min-[400px]:block" />
+          <div>
+            <h2 className="font-pixel text-xl leading-none text-fg">why a pear?</h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-fg-3">
+              <span className="text-fg-2">Pare</span> sounds like{" "}
+              <span className="text-fg-2">pear</span>, and to pare is to cut the
+              peel off a fruit, or to cut something down. The pear is half
+              peeled: your spending, trimmed to what you actually use.
+            </p>
+          </div>
+        </section>
       </div>
 
       <div className="text-xs 2xl:text-sm text-center mb-8">

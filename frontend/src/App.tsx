@@ -5,6 +5,7 @@ import { useAuthStore } from "./store/useAuthStore";
 import axios from "axios";
 import { refreshSession, isSessionEnded } from "./api/auth";
 import LoadingState from "./components/ui/LoadingState";
+import PixelBackground from "./components/PixelBackground";
 
 const STARTUP_REFRESH_ATTEMPTS = 3;
 
@@ -59,8 +60,7 @@ export default function App() {
 
   return (
     <>
-      {/* Pure CSS (see .app-bg in index.css): cheap enough for phones too */}
-      <div className="fixed inset-0 -z-10 app-bg" aria-hidden="true" />
+      <PixelBackground />
       <RouterProvider router={router} />
     </>
   );
