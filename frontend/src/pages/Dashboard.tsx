@@ -19,7 +19,7 @@ import {
 import CreateSubscriptionModal from "../components/subscriptions/CreateSubscriptionModal";
 import EditSubscriptionModal from "#components/subscriptions/EditSubscriptionModal";
 import ServiceIcon from "#components/subscriptions/ServiceIcon";
-import UpcomingRow from "#components/subscriptions/UpcomingRow";
+import SubscriptionCard from "#components/subscriptions/SubscriptionCard";
 import NoActiveSubscriptions from "#components/ui/NoActiveSubscriptions";
 import LoadingState from "#components/ui/LoadingState";
 import ErrorState from "#components/ui/ErrorState";
@@ -179,7 +179,7 @@ export default function Dashboard() {
 
               <div className={`${CARD} overflow-hidden divide-y divide-fg/5`}>
                 {later.slice(0, LATER_COUNT).map((sub) => (
-                  <UpcomingRow key={sub.id} subscription={sub} onClick={() => openEdit(sub)} />
+                  <SubscriptionCard key={sub.id} subscription={sub} onClick={() => openEdit(sub)} />
                 ))}
               </div>
             </div>

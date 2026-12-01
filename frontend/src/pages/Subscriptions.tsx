@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { Plus, ChevronRight } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useSubscriptions } from "../hooks/useSubscriptions";
 import SubscriptionCard from "../components/subscriptions/SubscriptionCard";
 import CreateSubscriptionModal from "../components/subscriptions/CreateSubscriptionModal";
 import EditSubscriptionModal from "../components/subscriptions/EditSubscriptionModal";
-import { Status, type Subscription } from "../types";
-import { readableDate } from "../utils/dateUtils";
+import { Status, type StatusValue, type Subscription } from "../types";
 import { getMonthlyExpenses } from "../utils/subscriptionUtils";
 import { useCurrencyConverter } from "#hooks/useCurrencyConverter";
 import { formatCurrency } from "../utils/formatUtils";
@@ -14,15 +13,47 @@ import LoadingState from "#components/ui/LoadingState";
 import ErrorState from "#components/ui/ErrorState";
 import Button from "#components/ui/Button";
 
+const CARD = "bg-surface/60 border border-fg/6 rounded-2xl overflow-hidden divide-y divide-fg/5";
+
+const TABS: { status: StatusValue; label: string; note: string }[] = [
+  { status: Status.Active, label: "Active", note: "" },
+  { status: Status.Paused, label: "Paused", note: "Not charged while paused." },
+  { status: Status.Cancelled, label: "Cancelled", note: "Kept for your history." },
+];
+
+interface MonthGroup {
+  key: string; // "2026-12"
+  title: string; // "December", or "March 2027" outside the current year
+  subs: Subscription[];
+}
+
+// Active subscriptions by the month of their next payment, soonest first
+const groupByMonth = (subs: Subscription[]): MonthGroup[] => {
+  const thisYear = new Date().getFullYear();
+  const groups = new Map<string, MonthGroup>();
+
+  for (const sub of subs) {
+    const key = sub.nextBillingDate.slice(0, 7);
+    if (!groups.has(key)) {
+      const date = new Date(`${key}-01T00:00:00Z`);
+      const title = date.toLocaleDateString("en-GB", {
+        month: "long",
+        year: date.getUTCFullYear() === thisYear ? undefined : "numeric",
+        timeZone: "UTC",
+      });
+      groups.set(key, { key, title, subs: [] });
+    }
+    groups.get(key)!.subs.push(sub);
+  }
+  return [...groups.values()];
+};
+
 export default function Subscriptions() {
-  const { data, isLoading, isError, refetch, isFetching } =
-    useSubscriptions();
+  const { data, isLoading, isError, refetch, isFetching } = useSubscriptions();
   const [modal, setModal] = useState<"create" | "edit" | null>(null);
   const [selectedSubscription, setSelectedSubscription] =
     useState<Subscription | null>(null);
-  const [activeOpen, setActiveOpen] = useState(true);
-  const [pausedOpen, setPausedOpen] = useState(false);
-  const [cancelledOpen, setCancelledOpen] = useState(false);
+  const [chosenTab, setTab] = useState<StatusValue>(Status.Active);
   const { currency, toDefaultCurrency } = useCurrencyConverter();
 
   if (isLoading) return <LoadingState message="Loading subscriptions" />;
@@ -30,215 +61,127 @@ export default function Subscriptions() {
     return <ErrorState onRetry={() => refetch()} isRetrying={isFetching} />;
   if (!data) return null;
 
-  const subscriptions: Subscription[] | undefined = data;
-  const active = subscriptions?.filter((sub) => sub.status === Status.Active);
-  const cancelled = subscriptions?.filter((sub) => sub.status === Status.Cancelled);
-  const paused = subscriptions?.filter((sub) => sub.status === Status.Paused);
+  const byStatus = (status: StatusValue) =>
+    data
+      .filter((sub) => sub.status === status)
+      .sort(
+        (a, b) =>
+          new Date(a.nextBillingDate).getTime() - new Date(b.nextBillingDate).getTime(),
+      );
 
-  const sorted = active?.sort((a, b) => {
-    return (
-      new Date(a.nextBillingDate).getTime() -
-      new Date(b.nextBillingDate).getTime()
-    );
-  });
+  const active = byStatus(Status.Active);
+  // Paused and Cancelled appear only when they have something in them. If the open tab
+  // empties (its last subscription was reactivated), fall back to Active.
+  const tabs = TABS.filter((t) => t.status === Status.Active || byStatus(t.status).length > 0);
+  const tab = tabs.some((t) => t.status === chosenTab) ? chosenTab : Status.Active;
+  const shown = byStatus(tab);
+  const note = TABS.find((t) => t.status === tab)?.note;
 
-  const grouped = sorted?.reduce(
-    (acc, sub) => {
-      const date = sub.nextBillingDate;
+  const openEdit = (sub: Subscription) => {
+    setSelectedSubscription(sub);
+    setModal("edit");
+  };
 
-      if (!acc[date]) {
-        acc[date] = [];
-      }
-
-      acc[date].push(sub);
-      return acc;
-    },
-    {} as Record<string, Subscription[]>,
-  );
-
-  const groupedEntries = Object.entries(grouped ?? {});
+  // What the payments listed in a month add up to, in the user's currency
+  const monthSum = (subs: Subscription[]) =>
+    subs.reduce((sum, sub) => sum + toDefaultCurrency(sub.price ?? 0, sub.currency), 0);
 
   return (
     <>
-      {subscriptions?.length === 0 ? (
+      {data.length === 0 ? (
         <NoActiveSubscriptions onClick={() => setModal("create")} />
       ) : (
-        <div className="space-y-10 2xl:space-y-13 max-w-5xl 2xl:max-w-6xl mx-auto px-4 py-6 md:py-10">
-          {/* Active */}
-          {active && active.length > 0 ? (
-            <>
-              <div className="flex flex-row justify-between gap-3 mb-6">
-                <button
-                  onClick={() => setActiveOpen(!activeOpen)}
-                  className="flex flex-row min-w-0 cursor-pointer items-center text-left text-lg 2xl:text-xl font-medium"
-                >
-                  {activeOpen ? (
-                    <ChevronRight className="h-5 w-5 2xl:h-6 2xl:w-6 rotate-90 opacity-60 duration-200" />
-                  ) : (
-                    <ChevronRight className="h-5 w-5 2xl:h-6 2xl:w-6 opacity-60 duration-200" />
-                  )}
-                  <div>
-                    <span>Active</span>
-                    <span className="text-xs 2xl:text-sm ml-1.5">
-                      {active.length}
+        <div className="max-w-4xl 2xl:max-w-5xl mx-auto px-4 py-6 md:py-8 flex flex-col gap-6">
+          <div className="flex items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label="Subscription status"
+              className="inline-flex min-w-0 p-1 gap-1 bg-surface/60 border border-fg/6 rounded-xl"
+            >
+              {tabs.map((t) => {
+                const selected = t.status === tab;
+                return (
+                  <button
+                    key={t.status}
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setTab(t.status)}
+                    className={`px-3 py-1.5 rounded-lg text-sm transition-colors duration-150 cursor-pointer ${selected ? "bg-fg/8 text-fg" : "text-fg-3 hover:text-fg"}`}
+                  >
+                    {t.label}
+                    <span className="ml-1.5 text-xs tabular-nums text-fg-4">
+                      {byStatus(t.status).length}
                     </span>
-                    <span className="text-xs 2xl:text-sm text-fg/40 ml-1.5 whitespace-nowrap">
-                      ·{" "}
-                      {formatCurrency(
-                        getMonthlyExpenses(active ?? [], toDefaultCurrency),
-                        currency,
-                      )}
-                      /mo
-                    </span>
-                  </div>
-                </button>
-
-                <Button
-                  onClick={() => setModal("create")}
-                  variant="primary" size="sm"
-                >
-                  <Plus size={12} strokeWidth={2} />
-                  <span>
-                    Add<span className="hidden md:inline"> Subscription</span>
-                  </span>
-                </Button>
-              </div>
-
-              <div className="space-y-8 2xl:space-y-9 md:mx-13">
-                {activeOpen &&
-                  groupedEntries.map(([date, subs], index) => (
-                    <div key={date}>
-                      <div className="flex justify-between pb-1.5 px-2">
-                        <span className="text-sm 2xl:text-base">
-                          {readableDate(date)}
-                        </span>
-                        {index === 0 && (
-                          <span className="flex items-end text-fg/40 text-[11px] md:text-[10px] 2xl:text-xs tracking-wider">
-                            Next Payment
-                          </span>
-                        )}
-                      </div>
-                      <div className="bg-surface/40 border border-fg/5 rounded-xl flex flex-col divide-y divide-fg/5">
-                        {subs.map((sub) => (
-                          <div key={sub.id} className="flex flex-col">
-                            <SubscriptionCard
-                              subscription={sub}
-                              onClick={() => {
-                                setModal("edit");
-                                setSelectedSubscription(sub);
-                              }}
-                              showDaysLabel
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            </>
-          ) : (
-            <div className="w-full bg-surface/30 border border-fg/5 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center">
-              <p className="text-sm font-medium text-fg-3">
-                No active services right now
-              </p>
-              <p className="text-xs text-fg-4 mt-1 max-w-xs">
-                All your tracked subscriptions are currently paused or
-                cancelled.
-              </p>
-              <button
-                onClick={() => setModal("create")}
-                className="font-semibold text-pear hover:text-pear-light transition-colors mt-3 text-xs 2xl:text-sm opacity-90 cursor-pointer"
-              >
-                + Track new service
-              </button>
+                  </button>
+                );
+              })}
             </div>
-          )}
 
-          {/* Paused */}
-          {paused && paused.length > 0 && (
-            <>
-              <button
-                onClick={() => setPausedOpen(!pausedOpen)}
-                className="flex flex-row cursor-pointer items-center text-xl mb-9 font-medium"
-              >
-                {pausedOpen ? (
-                  <ChevronRight className="h-5 w-5 2xl:h-6 2xl:w-6 rotate-90 opacity-60 duration-200" />
-                ) : (
-                  <ChevronRight className="h-5 w-5 2xl:h-6 2xl:w-6 opacity-60 duration-200" />
-                )}
-                <div className="text-lg 2xl:text-xl">
-                  <span>Paused</span>
-                  <span className="text-xs 2xl:text-sm ml-1.5">
-                    {paused.length}
-                  </span>
-                </div>
-              </button>
+            <Button onClick={() => setModal("create")} variant="primary" size="sm">
+              <Plus size={12} strokeWidth={2} />
+              <span>
+                Add<span className="hidden md:inline"> Subscription</span>
+              </span>
+            </Button>
+          </div>
 
-              <div className="md:mx-13">
-                {pausedOpen && (
-                  <div className="bg-surface/40 border border-fg/5 rounded-xl flex flex-col divide-y divide-fg/5">
-                    {paused.map((sub) => (
-                      <div key={sub.id} className="flex flex-col">
-                        <SubscriptionCard
-                          subscription={sub}
-                          onClick={() => {
-                            setModal("edit");
-                            setSelectedSubscription(sub);
-                          }}
-                        />
-                      </div>
+          <p className="px-1 -mt-2 text-sm text-fg-4">
+            {tab === Status.Active ? (
+              <>
+                <span className="text-fg-2 font-medium tabular-nums">
+                  {formatCurrency(getMonthlyExpenses(active, toDefaultCurrency), currency)}
+                </span>{" "}
+                a month for {active.length} active{" "}
+                {active.length === 1 ? "subscription" : "subscriptions"}
+              </>
+            ) : (
+              note
+            )}
+          </p>
+
+          {tab === Status.Active ? (
+            active.length > 0 ? (
+              groupByMonth(active).map((group) => (
+                <section key={group.key}>
+                  <div className="flex items-baseline justify-between mb-2.5 px-1">
+                    <h2 className="text-sm font-medium text-fg-2">{group.title}</h2>
+                    <span className="text-xs text-fg-4 tabular-nums">
+                      {group.subs.length} {group.subs.length === 1 ? "payment" : "payments"} ·{" "}
+                      {formatCurrency(monthSum(group.subs), currency)}
+                    </span>
+                  </div>
+                  <div className={CARD}>
+                    {group.subs.map((sub) => (
+                      <SubscriptionCard key={sub.id} subscription={sub} onClick={() => openEdit(sub)} />
                     ))}
                   </div>
-                )}
+                </section>
+              ))
+            ) : (
+              <div className="w-full bg-surface/30 border border-fg/8 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center text-center">
+                <p className="text-sm font-medium text-fg-3">No active services right now</p>
+                <p className="text-xs text-fg-4 mt-1 max-w-xs">
+                  All your tracked subscriptions are currently paused or cancelled.
+                </p>
+                <button
+                  onClick={() => setModal("create")}
+                  className="font-semibold text-pear hover:text-pear-light transition-colors mt-3 text-xs 2xl:text-sm cursor-pointer"
+                >
+                  + Track new service
+                </button>
               </div>
-            </>
-          )}
-
-          {/* Cancelled */}
-          {cancelled && cancelled.length > 0 && (
-            <>
-              <button
-                onClick={() => setCancelledOpen(!cancelledOpen)}
-                className="flex flex-row cursor-pointer items-center text-xl mb-9 font-medium"
-              >
-                {cancelledOpen ? (
-                  <ChevronRight className="h-5 w-5 2xl:h-6 2xl:w-6 rotate-90 opacity-60 duration-200" />
-                ) : (
-                  <ChevronRight className="h-5 w-5 2xl:h-6 2xl:w-6 opacity-60 duration-200" />
-                )}
-                <div className="text-lg 2xl:text-xl">
-                  <span>Cancelled</span>
-                  <span className="text-xs 2xl:text-sm ml-1.5">
-                    {cancelled.length}
-                  </span>
-                </div>
-              </button>
-
-              <div className="md:mx-13">
-                {cancelledOpen && (
-                  <div className="bg-surface/40 border border-fg/5 rounded-xl flex flex-col divide-y divide-fg/5">
-                    {cancelled.map((sub) => (
-                      <div key={sub.id} className="flex flex-col">
-                        <SubscriptionCard
-                          subscription={sub}
-                          onClick={() => {
-                            setModal("edit");
-                            setSelectedSubscription(sub);
-                          }}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </>
+            )
+          ) : (
+            <div className={CARD}>
+              {shown.map((sub) => (
+                <SubscriptionCard key={sub.id} subscription={sub} onClick={() => openEdit(sub)} />
+              ))}
+            </div>
           )}
         </div>
       )}
 
-      {modal == "create" && (
-        <CreateSubscriptionModal onClose={() => setModal(null)} />
-      )}
+      {modal == "create" && <CreateSubscriptionModal onClose={() => setModal(null)} />}
       {modal == "edit" && (
         <EditSubscriptionModal
           subscription={selectedSubscription}

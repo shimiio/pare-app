@@ -1,95 +1,96 @@
-import ServiceIcon from "./ServiceIcon";
+import PeelBar from "#components/ui/PeelBar";
 import {
   BILLING_CYCLE_NAMES,
   BillingCycle,
+  Status,
   type Subscription,
 } from "../../types";
 import { formatCurrency } from "../../utils/formatUtils";
 import {
   formatDaysUntil,
   getDaysUtil,
-  getLabelColor,
+  getUrgencyTextColor,
 } from "../../utils/dateUtils";
+import { getBillingCycleSpan } from "../../utils/subscriptionUtils";
+import ServiceIcon from "./ServiceIcon";
 
 interface SubscriptionCardProps {
   subscription: Subscription;
   onClick: () => void;
-  showDaysLabel?: boolean;
 }
 
-export default function SubscriptionCard({
-  subscription,
-  onClick,
-  showDaysLabel,
-}: SubscriptionCardProps) {
+const CYCLE_DAYS = {
+  [BillingCycle.Monthly]: 30,
+  [BillingCycle.Yearly]: 365,
+  [BillingCycle.Weekly]: 7,
+  [BillingCycle.EveryTwentyEightDays]: 28,
+};
+
+const STATUS_NAMES = {
+  [Status.Paused]: "Paused",
+  [Status.Cancelled]: "Cancelled",
+};
+
+// "2 Dec"
+const shortDate = (iso: string) =>
+  new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+
+// One subscription in the full list. Active ones show their next date and how far the cycle
+// has peeled; paused and cancelled ones are dimmed and say so instead.
+export default function SubscriptionCard({ subscription, onClick }: SubscriptionCardProps) {
+  const isActive = subscription.status === Status.Active;
   const days = getDaysUtil(subscription.nextBillingDate);
-  const labelColor = getLabelColor(days);
-
-  const calculateDailyCost = (subscription: Subscription) => {
-    if (!subscription.price || subscription.price <= 0) return undefined;
-
-    let days = 30;
-
-    if (subscription.billingCycle === BillingCycle.Yearly) {
-      days = 365;
-    } else if (subscription.billingCycle === BillingCycle.Weekly) {
-      days = 7;
-    } else if (subscription.billingCycle === BillingCycle.EveryTwentyEightDays) {
-      days = 28;
-    }
-
-    return subscription.price / days;
-  };
-
-  const getBillingCycleName = (subscription: Subscription): string => {
-    if (!subscription || subscription.billingCycle === undefined) {
-      return "Unknown";
-    }
-
-    return BILLING_CYCLE_NAMES[subscription.billingCycle] || "Unknown";
-  };
+  const cycleName = BILLING_CYCLE_NAMES[subscription.billingCycle] ?? "Unknown";
+  const perDay =
+    subscription.price && subscription.price > 0
+      ? subscription.price / (CYCLE_DAYS[subscription.billingCycle] ?? 30)
+      : undefined;
 
   return (
     <button
       onClick={onClick}
-      className="flex flex-row justify-between gap-3 p-3 px-4 md:px-6 2x:mx-5 hover:bg-fg/2 duration-200 cursor-pointer"
+      className={`flex w-full items-center gap-3.5 px-4 md:px-5 py-3.5 text-left hover:bg-fg/3 active:bg-fg/5 transition-colors duration-200 cursor-pointer ${isActive ? "" : "opacity-60 hover:opacity-90"}`}
     >
-      <div className="flex flex-row gap-3.5 items-center min-w-0">
-        <ServiceIcon subscription={subscription} />
+      <ServiceIcon subscription={subscription} />
 
-        <div className="flex flex-col items-start min-w-0">
-          <span className="text-fg text-sm 2xl:text-base truncate max-w-full">
-            {subscription.name}
-          </span>
-          <span className="flex text-[11px] md:text-[10px] 2xl:text-xs items-start text-fg/40">
-            {getBillingCycleName(subscription)}
-          </span>
-        </div>
-      </div>
-
-      <div className="flex flex-row gap-3 2xl:gap-4 items-center shrink-0">
-        {showDaysLabel && (
-          <span
-            className={`flex text-xs rounded-2xl border px-2 py-0.5 font-medium gap-1 ${labelColor}`}
-          >
-            <span className="font-medium text-xs md:text-[11px] 2xl:text-xs">
-              {formatDaysUntil(days)}
-            </span>
-          </span>
-        )}
-
-        <div className="flex flex-col items-end">
-          <span className="flex items-center font-medium text-xs 2xl:text-sm">
+      <div className="flex-1 min-w-0">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="truncate text-sm 2xl:text-base text-fg">{subscription.name}</span>
+          <span className="shrink-0 text-sm 2xl:text-base font-semibold tabular-nums text-fg">
             {formatCurrency(subscription.price, subscription.currency)}
           </span>
-          <span className="flex items-start text-fg/40 text-[11px] md:text-[10px]  2xl:text-xs">
-            {formatCurrency(
-              calculateDailyCost(subscription),
-              subscription.currency,
-            )}
-            /day
-          </span>
         </div>
+
+        <div className="mt-0.5 flex items-baseline justify-between gap-3 text-xs text-fg-4">
+          <span className="truncate">
+            {cycleName} ·{" "}
+            {isActive
+              ? shortDate(subscription.nextBillingDate)
+              : STATUS_NAMES[subscription.status as keyof typeof STATUS_NAMES]}
+          </span>
+          {perDay !== undefined && (
+            <span className="shrink-0 tabular-nums">
+              {formatCurrency(perDay, subscription.currency)}/day
+            </span>
+          )}
+        </div>
+
+        {isActive && (
+          <div className="flex items-center gap-3 mt-2">
+            {/* Capped so the cells stay square-ish on wide screens instead of turning into dashes */}
+            <PeelBar
+              progress={getBillingCycleSpan(subscription).progress}
+              className="flex-1 max-w-64"
+            />
+            <span className={`shrink-0 text-xs font-medium ${getUrgencyTextColor(days)}`}>
+              {formatDaysUntil(days)}
+            </span>
+          </div>
+        )}
       </div>
     </button>
   );

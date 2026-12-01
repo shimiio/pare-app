@@ -1,14 +1,3 @@
-// convert from YYYY - MM - DD to DD Month YYYY format
-export const readableDate = (dateString: string): string => {
-  const date = new Date(dateString);
-
-  return date.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-};
-
 // get the number of days between two dates
 export const getDaysUtil = (date: string): number => {
   const today = new Date();
