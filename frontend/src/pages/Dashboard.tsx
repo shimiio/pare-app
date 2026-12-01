@@ -23,12 +23,12 @@ import SubscriptionCard from "#components/subscriptions/SubscriptionCard";
 import NoActiveSubscriptions from "#components/ui/NoActiveSubscriptions";
 import LoadingState from "#components/ui/LoadingState";
 import ErrorState from "#components/ui/ErrorState";
+import { CARD } from "../components/ui/surfaces";
 import PeelBar from "#components/ui/PeelBar";
 
 const LATER_COUNT = 5;
 const BIGGEST_COUNT = 3;
 
-const CARD = "bg-surface/60 border border-fg/6 rounded-2xl";
 
 // "2 Dec"; the cycle dates are calendar days stored at UTC midnight
 const shortDate = (date: Date) =>

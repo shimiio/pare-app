@@ -10,7 +10,9 @@ export const formatCurrency = (
     style: "currency",
     currency: currencyCode,
     currencyDisplay: "narrowSymbol",
-    minimumFractionDigits: 0,
+    // Whole amounts without cents ("100 $"), anything else always with two digits:
+    // "4,50 €", not "4,5 €"
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
   }).format(amount);
 };
 

@@ -11,9 +11,10 @@ import { formatCurrency } from "../utils/formatUtils";
 import NoActiveSubscriptions from "#components/ui/NoActiveSubscriptions";
 import LoadingState from "#components/ui/LoadingState";
 import ErrorState from "#components/ui/ErrorState";
+import { CARD } from "../components/ui/surfaces";
 import Button from "#components/ui/Button";
 
-const CARD = "bg-surface/60 border border-fg/6 rounded-2xl overflow-hidden divide-y divide-fg/5";
+const LIST = `${CARD} overflow-hidden divide-y divide-fg/5`;
 
 const TABS: { status: StatusValue; label: string; note: string }[] = [
   { status: Status.Active, label: "Active", note: "" },
@@ -150,7 +151,7 @@ export default function Subscriptions() {
                       {formatCurrency(monthSum(group.subs), currency)}
                     </span>
                   </div>
-                  <div className={CARD}>
+                  <div className={LIST}>
                     {group.subs.map((sub) => (
                       <SubscriptionCard key={sub.id} subscription={sub} onClick={() => openEdit(sub)} />
                     ))}
@@ -172,7 +173,7 @@ export default function Subscriptions() {
               </div>
             )
           ) : (
-            <div className={CARD}>
+            <div className={LIST}>
               {shown.map((sub) => (
                 <SubscriptionCard key={sub.id} subscription={sub} onClick={() => openEdit(sub)} />
               ))}
