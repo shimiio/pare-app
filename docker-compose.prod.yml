@@ -16,6 +16,10 @@ services:
     logging: *default-logging
 
   api:
+    networks:
+      default:
+      edge:
+        aliases: [pare-api]
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       Email__Provider: Resend
@@ -32,6 +36,10 @@ services:
     restart: unless-stopped
 
   frontend:
+    networks:
+        default:
+        edge:
+          aliases: [pare-frontend]
     deploy:
       resources:
         limits:
@@ -49,10 +57,6 @@ services:
     logging: *default-logging
     restart: unless-stopped
 
-  caddy:
-    deploy:
-      resources:
-        limits:
-          cpus: '0.3'
-          memory: 200M
-    logging: *default-logging
+networks:
+  edge:
+    external: true
