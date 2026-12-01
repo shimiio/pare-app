@@ -1,211 +1,182 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { updateUserCurrency } from "../../api/user";
-import axios from "axios";
-import type { User } from "../../types";
-import {
-  sendVerificationEmail,
-  verifyEmail,
-} from "../../api/emailVerification";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Check } from "lucide-react";
 import Button from "#components/ui/Button";
+import { FormErrors, Select } from "#components/ui/Form";
+import { INPUT } from "../../components/ui/surfaces";
+import { updateUserCurrency } from "../../api/user";
+import { sendVerificationEmail, verifyEmail } from "../../api/emailVerification";
+import type { User } from "../../types";
+import { getErrorMessages } from "../../utils/errorUtils";
+import { CURRENCIES } from "../../utils/formatUtils";
+import { Row, Section } from "./parts";
 
 export default function PreferencesSection({ user }: { user: User }) {
-  const [currency, setCurrency] = useState<string>(user.currency);
-  const [verificationCode, setVerificationCode] = useState<string>("");
-  const [isCodeSent, setIsCodeSent] = useState(false);
-  const [sendError, setSendError] = useState("");
-  const [verifyError, setVerifyError] = useState("");
-
+  const [currency, setCurrency] = useState(user.currency);
+  const [currencyErrors, setCurrencyErrors] = useState<string[]>([]);
   const queryClient = useQueryClient();
-
-  const handleSuccess = () => {
-    queryClient.invalidateQueries({ queryKey: ["user"] });
-  };
 
   const currencyMutation = useMutation({
     mutationFn: updateUserCurrency,
-    onSuccess: () => handleSuccess(),
-  });
-
-  const sendCodeMutation = useMutation({
-    mutationFn: sendVerificationEmail,
     onSuccess: () => {
-      setIsCodeSent(true);
-      setSendError("");
-      setVerifyError("");
-    },
-    onError: (error: unknown) => {
-      let backendError = axios.isAxiosError(error)
-        ? error.response?.data?.error
-        : undefined;
-
-      if (backendError && backendError.includes("Too many request")) {
-        backendError = "Please wait a minute before requesting a new code.";
-      }
-
-      setSendError(backendError || "Failed to send code. Please try again.");
-    },
-  });
-
-  const verifyCodeMutation = useMutation({
-    mutationFn: verifyEmail,
-    onSuccess: () => {
-      setIsCodeSent(false);
-      setVerificationCode("");
-      setVerifyError("");
+      setCurrencyErrors([]);
       queryClient.invalidateQueries({ queryKey: ["user"] });
     },
-    onError: (error: unknown) => {
-      const backendError = axios.isAxiosError(error)
-        ? error.response?.data?.error
-        : undefined;
-      setVerifyError(backendError || "Invalid verification code");
+    // Put the old value back: the dropdown must not show a currency that was not saved
+    onError: (error) => {
+      setCurrency(user.currency);
+      setCurrencyErrors(getErrorMessages(error));
     },
   });
 
   return (
-    <>
-      <div className="mb-10 max-w-2xl">
-        <h3 className="text-lg font-medium text-fg mb-4">Preferences</h3>
-
-        <div className="bg-surface/40 border border-fg/5 rounded-xl p-4 flex flex-col divide-y divide-fg/5">
-          <div className="flex items-center justify-between pb-2">
-            <div>
-              <p className="text-sm font-medium text-fg">
-                Primary Currency
-              </p>
-              <p className="text-xs text-fg-4 mt-0.5">
-                Choose the currency for your analytics and subscription costs.
-              </p>
-            </div>
-
-            <div className="relative">
-              <select
-                className="appearance-none bg-raised border border-fg/10 text-sm rounded-lg text-fg pl-3 pr-8 py-1.5 focus:outline-none focus:border-pear/50 cursor-pointer transition-colors divide-y"
-                value={currency}
-                onChange={(e) => {
-                  const newCurrency = e.target.value;
-                  setCurrency(newCurrency);
-                  if (newCurrency !== user.currency) {
-                    currencyMutation.mutate(newCurrency);
-                  }
-                }}
-              >
-                <option value="EUR">€ EUR</option>
-                <option value="USD">$ USD</option>
-                <option value="GBP">£ GBP</option>
-                <option value="UAH">₴ UAH</option>
-                <option value="CZK">Kč CZK</option>
-                <option value="PLN">zł PLN</option>
-                <option value="JPY">¥ JPY</option>
-              </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-fg-4 text-xs">
-                ▼
-              </div>
-            </div>
-          </div>
-          <div>
-            <p className="text-sm font-medium text-fg pt-2">
-              Email Notifications
-            </p>
-            <p className="text-xs text-fg-4 mt-0.5">
-              You will receive a smart reminder 3 days before any subscription
-              billing date.
-            </p>
-            {!user.isEmailVerified && (
-              <div className="mt-3 bg-amber/10 border border-amber/20 rounded-lg p-3 transition-all">
-                {!isCodeSent ? (
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center justify-between gap-4">
-                      <p className="text-xs text-amber/80 leading-relaxed">
-                        <span className="font-medium text-amber">
-                          Action required:
-                        </span>{" "}
-                        Verify your email address to enable smart reminders.
-                      </p>
-                      <Button
-                        onClick={() => sendCodeMutation.mutate()}
-                        disabled={sendCodeMutation.isPending}
-                        variant="warning"
-                        size="sm"
-                        className="shrink-0"
-                      >
-                        Send Code
-                      </Button>
-                    </div>
-
-                    {sendError && (
-                      <p className="text-danger text-xs mt-1">• {sendError}</p>
-                    )}
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-2">
-                    <p className="text-xs text-amber/80">
-                      We sent a code to{" "}
-                      <span className="text-amber font-medium">
-                        {user.email}
-                      </span>
-                      . Enter it below:
-                    </p>
-
-                    <div className="flex flex-wrap items-center gap-3 md:gap-5 mt-1 md:ml-3">
-                      <input
-                        type="text"
-                        maxLength={6}
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        placeholder="000000"
-                        value={verificationCode}
-                        onChange={(e) => {
-                          setVerificationCode(
-                            e.target.value.replace(/\D/g, ""),
-                          );
-                          // Clear the error
-                          if (verifyError) setVerifyError("");
-                        }}
-                        // If there is an error, we highlight the inputs in red
-                        className={`w-24 bg-raised border ${
-                          verifyError
-                            ? "border-danger focus:border-danger"
-                            : "border-amber/30 focus:border-amber"
-                        } rounded-md px-3 py-1.5 text-sm text-amber placeholder-amber-900/50 focus:outline-none text-center tracking-widest transition-colors`}
-                      />
-
-                      <div>
-                        <button
-                          onClick={() =>
-                            verifyCodeMutation.mutate(verificationCode)
-                          }
-                          disabled={verificationCode.length !== 6}
-                          className="px-3 py-3 md:py-1.5 bg-amber hover:bg-amber text-amber rounded-md text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-amber cursor-pointer"
-                        >
-                          Verify
-                        </button>
-
-                        <button
-                          onClick={() => {
-                            setIsCodeSent(false);
-                            setVerificationCode("");
-                            setVerifyError("");
-                            setSendError("");
-                          }}
-                          className="px-2 py-3 md:py-1.5 text-xs text-fg-4 hover:text-fg-2 transition-colors cursor-pointer"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-
-                      {verifyError && (
-                        <p className="text-danger text-xs">{verifyError}</p>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
+    <Section title="Preferences">
+      <Row
+        title="Currency"
+        description="Every total and chart is shown in it"
+        action={
+          <div className="flex items-center gap-2">
+            {currencyMutation.isSuccess && (
+              <Check size={16} className="text-pear" aria-label="Saved" />
             )}
+            <Select
+              aria-label="Currency"
+              className="w-32 py-2"
+              value={currency}
+              disabled={currencyMutation.isPending}
+              onChange={(e) => {
+                setCurrency(e.target.value);
+                if (e.target.value !== user.currency) currencyMutation.mutate(e.target.value);
+              }}
+            >
+              {CURRENCIES.map(([code, symbol]) => (
+                <option key={code} value={code}>
+                  {code} {symbol}
+                </option>
+              ))}
+            </Select>
           </div>
+        }
+      >
+        {currencyErrors.length > 0 && <FormErrors errors={currencyErrors} />}
+      </Row>
+
+      <Row
+        title="Email reminders"
+        description="An email 3 days before each payment"
+        action={
+          user.isEmailVerified ? (
+            <span className="rounded-lg bg-pear/10 px-2.5 py-1 text-xs font-medium text-pear">On</span>
+          ) : (
+            <span className="rounded-lg bg-amber/10 px-2.5 py-1 text-xs font-medium text-amber">
+              Off until verified
+            </span>
+          )
+        }
+      >
+        {!user.isEmailVerified && <VerifyEmail email={user.email} />}
+      </Row>
+    </Section>
+  );
+}
+
+// Reminders go out only to a verified address: send a 6-digit code, then type it in
+function VerifyEmail({ email }: { email: string }) {
+  const [code, setCode] = useState("");
+  const [isCodeSent, setIsCodeSent] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
+  const queryClient = useQueryClient();
+
+  const sendMutation = useMutation({
+    mutationFn: sendVerificationEmail,
+    onSuccess: () => {
+      setIsCodeSent(true);
+      setErrors([]);
+    },
+    onError: (error) => {
+      const messages = getErrorMessages(error);
+      // The API rate-limits sending; say what to do instead of "Too many requests"
+      setErrors(
+        messages.some((m) => m.includes("Too many request"))
+          ? ["Please wait a minute before asking for a new code."]
+          : messages,
+      );
+    },
+  });
+
+  const verifyMutation = useMutation({
+    mutationFn: verifyEmail,
+    onSuccess: () => {
+      setIsCodeSent(false);
+      setCode("");
+      setErrors([]);
+      queryClient.invalidateQueries({ queryKey: ["user"] });
+    },
+    onError: (error) => setErrors(getErrorMessages(error)),
+  });
+
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border border-amber/20 bg-amber/5 p-3.5">
+      {!isCodeSent ? (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-fg-3">
+            Verify <span className="text-fg">{email}</span> to turn reminders on.
+          </p>
+          <Button
+            size="sm"
+            variant="warning"
+            className="shrink-0"
+            disabled={sendMutation.isPending}
+            onClick={() => sendMutation.mutate()}
+          >
+            {sendMutation.isPending ? "Sending…" : "Send code"}
+          </Button>
         </div>
-      </div>
-    </>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (code.length === 6) verifyMutation.mutate(code);
+          }}
+          className="flex flex-col gap-3"
+        >
+          <p className="text-sm text-fg-3">
+            We sent a 6-digit code to <span className="text-fg">{email}</span>.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              aria-label="Verification code"
+              maxLength={6}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              placeholder="000000"
+              value={code}
+              onChange={(e) => {
+                setCode(e.target.value.replace(/\D/g, ""));
+                setErrors([]);
+              }}
+              autoFocus
+              className={`${INPUT} w-32 text-center font-medium tracking-[0.3em] tabular-nums`}
+            />
+            <Button
+              type="submit"
+              size="sm"
+              variant="warning"
+              disabled={code.length !== 6 || verifyMutation.isPending}
+            >
+              {verifyMutation.isPending ? "Checking…" : "Verify"}
+            </Button>
+            <Button
+              size="sm"
+              disabled={sendMutation.isPending}
+              onClick={() => sendMutation.mutate()}
+            >
+              Send again
+            </Button>
+          </div>
+        </form>
+      )}
+      <FormErrors errors={errors} />
+    </div>
   );
 }

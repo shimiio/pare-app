@@ -29,3 +29,14 @@ export const getDomain = (url: string) => {
     return url;
   }
 };
+
+// The currencies the app converts between, with the symbol shown next to the code
+export const CURRENCIES = [
+  ["EUR", "€"],
+  ["USD", "$"],
+  ["GBP", "£"],
+  ["UAH", "₴"],
+  ["CZK", "Kč"],
+  ["PLN", "zł"],
+  ["JPY", "¥"],
+] as const;

@@ -14,19 +14,9 @@ import {
   todayIso,
 } from "../../utils/subscriptionUtils";
 import { formatDaysUntil, getDaysUtil } from "../../utils/dateUtils";
-import { getDomain } from "../../utils/formatUtils";
+import { CURRENCIES, getDomain } from "../../utils/formatUtils";
 import { Choice, Field, FormErrors, Select } from "../ui/Form";
 import { INPUT, MODAL_BODY, MODAL_FOOTER } from "../ui/surfaces";
-
-const CURRENCIES = [
-  ["EUR", "€"],
-  ["USD", "$"],
-  ["GBP", "£"],
-  ["UAH", "₴"],
-  ["CZK", "Kč"],
-  ["PLN", "zł"],
-  ["JPY", "¥"],
-] as const;
 
 const CYCLES = [
   { value: BillingCycle.Monthly, label: "Monthly" },

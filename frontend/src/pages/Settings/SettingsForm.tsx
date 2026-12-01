@@ -6,10 +6,10 @@ import DangerZoneSection from "./DangerZoneSection";
 
 export default function SettingsForm({ user }: { user: User }) {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6">
+    <div className="max-w-2xl mx-auto w-full px-4 py-6 md:py-8 flex flex-col gap-6 md:gap-8">
       <AccountSection user={user} />
-      <SecuritySection />
       <PreferencesSection user={user} />
+      <SecuritySection />
       <DangerZoneSection />
     </div>
   );
