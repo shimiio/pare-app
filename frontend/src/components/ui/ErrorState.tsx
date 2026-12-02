@@ -45,7 +45,7 @@ export default function ErrorState({
             aria-hidden="true"
           />
           <span>
-            {isRetrying ? "Retrying..." : "Try again"}
+            {isRetrying ? "Retrying…" : "Try again"}
           </span>
         </Button>
       )}
