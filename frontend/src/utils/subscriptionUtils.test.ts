@@ -76,8 +76,16 @@ describe("calculateNextBilling", () => {
     expect(calculateNextBilling("2027-01-31", BillingCycle.Monthly, midMar)).toBe("2027-03-31");
   });
 
-  it("should move a start date of today to the next cycle", () => {
-    expect(calculateNextBilling("2026-06-15", BillingCycle.Weekly, referenceDate)).toBe("2026-06-22");
+  it("should keep a start date of today as the next payment", () => {
+    expect(calculateNextBilling("2026-06-15", BillingCycle.Weekly, referenceDate)).toBe("2026-06-15");
+  });
+
+  it("should keep today's payment on a payment day instead of skipping to the next cycle", () => {
+    // started 2 July, today is 2 December: the payment due today is still the next one
+    const paymentDay = new Date(2026, 11, 2, 12, 0, 0);
+    expect(calculateNextBilling("2026-07-02", BillingCycle.Monthly, paymentDay)).toBe("2026-12-02");
+    const dayAfter = new Date(2026, 11, 3, 12, 0, 0);
+    expect(calculateNextBilling("2026-07-02", BillingCycle.Monthly, dayAfter)).toBe("2027-01-02");
   });
 
   it("should roll a 28-day cycle forward past several periods", () => {
