@@ -48,30 +48,42 @@ const HUE_NAMES = Object.keys(HUES) as Hue[];
 // resolution and scaled up without smoothing, so they move as chunky dithered pixels.
 // The canvas is a few dozen pixels across, so redrawing it is cheap even on phones.
 export default function PixelBackground() {
+  const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    const box = boxRef.current;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
+    if (!box || !canvas || !ctx) return;
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let image: ImageData;
     let width = 0;
     let height = 0;
 
-    // A whole number of device pixels per cell, so all cells are the same size even at
-    // 125% or 150% screen scaling
+    // Sized from the box, which is as tall as the screen with the browser's toolbars hidden
+    // (100lvh), not from window.innerHeight. Phone browsers change innerHeight every time
+    // their bottom bar slides in or out; following it made the background blink (a resized
+    // canvas is blank until the next frame), jump (the glows sit at fractions of the
+    // height) and come up short at the bottom while the bar was moving away.
+    // A whole number of device pixels per cell keeps all cells the same size even at 125%
+    // or 150% screen scaling. Returns whether anything changed.
     const resize = () => {
       const dpr = window.devicePixelRatio || 1;
       const cellDevice = Math.max(1, Math.round(CELL * dpr));
-      width = Math.ceil((window.innerWidth * dpr) / cellDevice);
-      height = Math.ceil((window.innerHeight * dpr) / cellDevice);
+      const { width: boxWidth, height: boxHeight } = box.getBoundingClientRect();
+      const nextWidth = Math.ceil((boxWidth * dpr) / cellDevice);
+      const nextHeight = Math.ceil((boxHeight * dpr) / cellDevice);
+      if (nextWidth === width && nextHeight === height) return false;
+      width = nextWidth;
+      height = nextHeight;
       canvas.width = width;
       canvas.height = height;
       canvas.style.width = `${(width * cellDevice) / dpr}px`;
       canvas.style.height = `${(height * cellDevice) / dpr}px`;
       image = ctx.createImageData(width, height);
+      return true;
     };
 
     const draw = (seconds: number) => {
@@ -118,7 +130,6 @@ export default function PixelBackground() {
       ctx.putImageData(image, 0, 0);
     };
 
-    resize();
     const start = performance.now();
     let frame = 0;
     let last = 0;
@@ -132,23 +143,33 @@ export default function PixelBackground() {
 
     const restart = () => {
       cancelAnimationFrame(frame);
-      resize();
-      if (still.matches) draw(0);
-      else frame = requestAnimationFrame(tick);
+      // Draw right away: resizing a canvas clears it, and waiting for the next 8 fps
+      // frame would show the bare page color in between
+      draw(still.matches ? 0 : (performance.now() - start) / 1000);
+      if (!still.matches) frame = requestAnimationFrame(tick);
     };
 
+    resize();
     restart();
-    window.addEventListener("resize", restart);
+    // Only a real size change redraws: rotating the phone, resizing the desktop window
+    const observer = new ResizeObserver(() => {
+      if (resize()) restart();
+    });
+    observer.observe(box);
     still.addEventListener("change", restart);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("resize", restart);
+      observer.disconnect();
       still.removeEventListener("change", restart);
     };
   }, []);
 
   return (
-    <div className="fixed inset-0 -z-10 overflow-hidden bg-canvas" aria-hidden="true">
+    <div
+      ref={boxRef}
+      className="fixed inset-x-0 top-0 h-lvh -z-10 overflow-hidden bg-canvas"
+      aria-hidden="true"
+    >
       <canvas ref={canvasRef} className="pixelated block" />
     </div>
   );

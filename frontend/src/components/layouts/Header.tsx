@@ -11,7 +11,6 @@ const formatToday = () =>
 export default function Header() {
   const { pathname } = useLocation();
   const title = navItems.find((item) => item.path === pathname)?.label;
-  // Clear over the top of the page; frosted once content scrolls under it
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -22,23 +21,27 @@ export default function Header() {
   }, [pathname]);
 
   return (
-    <header
-      className={cn(
-        BAR_HEIGHT,
-        "sticky top-0 z-10 hidden md:flex shrink-0 items-center border-b md:px-6 transform-gpu transition-[background-color,border-color] duration-300",
-        scrolled
-          ? "border-fg/6 bg-canvas/50 backdrop-blur-md"
-          : "border-transparent",
-      )}
-    >
-      {/* Same width as the page below, so the title starts where the content starts */}
-      <div className={cn(pageWidth(pathname), "mx-auto flex w-full items-center justify-between px-4")}>
-        <h1 className="text-lg 2xl:text-xl font-semibold text-fg">{title}</h1>
-        <p className="flex items-center gap-2 text-xs 2xl:text-sm text-fg-3">
-          <Calendar size={14} strokeWidth={1.75} aria-hidden="true" />
-          {/* Read on every render, not once at load, so a tab left open overnight is right */}
-          {formatToday()}
-        </p>
+    <header className={cn(BAR_HEIGHT, "sticky top-0 z-10 hidden md:flex shrink-0 items-center md:px-6")}>
+      {/* Same width as the page below, so the bar lines up with the cards under it */}
+      <div className={cn(pageWidth(pathname), "mx-auto w-full px-4")}>
+        <div className="relative flex h-12 items-center justify-between px-6">
+          {/* Clear over the top of the page. Once content scrolls under it, a glass capsule
+              fades in: darker than the cards so it reads as a layer above them, and round
+              so it is not mistaken for one more card */}
+          <span
+            aria-hidden="true"
+            className={cn(
+              "absolute inset-0 -z-10 rounded-full bg-canvas/65 backdrop-blur-lg inset-shadow-2xs inset-shadow-fg/10 shadow-xl shadow-ink/40 transition-opacity duration-300",
+              scrolled ? "opacity-100" : "opacity-0",
+            )}
+          />
+          <h1 className="text-lg 2xl:text-xl font-semibold text-fg">{title}</h1>
+          <p className="flex items-center gap-2 text-xs 2xl:text-sm text-fg-3">
+            <Calendar size={14} strokeWidth={1.75} aria-hidden="true" />
+            {/* Read on every render, not once at load, so a tab left open overnight is right */}
+            {formatToday()}
+          </p>
+        </div>
       </div>
     </header>
   );
