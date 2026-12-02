@@ -1,17 +1,21 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { X } from "lucide-react";
-import axios from "axios";
 import Modal from "../ui/Modal";
+import Logo from "#components/ui/Logo";
+import Button from "#components/ui/Button";
+import { Field, FormErrors } from "#components/ui/Form";
+import { INPUT, MODAL_BODY, MODAL_FOOTER } from "../ui/surfaces";
 import { login } from "../../api/auth";
 import { useAuthStore } from "../../store/useAuthStore";
+import { getErrorMessages } from "../../utils/errorUtils";
 
 type Props = {
   onClose: () => void;
+  onSwitch?: () => void; // to the sign-up form
 };
 
-export default function LoginModal({ onClose }: Props) {
+export default function LoginModal({ onClose, onSwitch }: Props) {
   const [isClosing, setIsClosing] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,70 +29,31 @@ export default function LoginModal({ onClose }: Props) {
   };
 
   const mutation = useMutation({
-    mutationFn: ({ email, password }: { email: string; password: string }) =>
-      login(email, password),
+    mutationFn: () => login(email, password),
     onSuccess: (response) => {
       setToken(response.data.jwtToken);
       navigate("/dashboard");
       onClose();
     },
-    onError: (error: unknown) => {
-      if (axios.isAxiosError(error) && error.response?.data) {
-        const responseData = error.response.data;
-
-        // 1. Checking domain error (string from your UnauthorizedException)
-        if (responseData.error && typeof responseData.error === "string") {
-          setErrors([responseData.error]);
-        }
-        // 2. Checking validation errors (object with arrays)
-        else if (
-          responseData.errors &&
-          typeof responseData.errors === "object"
-        ) {
-          setErrors(Object.values(responseData.errors).flat() as string[]);
-        } else {
-          setErrors(["An unexpected error occurred. Please try again."]);
-        }
-      }
-    },
+    onError: (error) => setErrors(getErrorMessages(error)),
   });
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    mutation.mutate({ email, password });
+    mutation.mutate();
   };
 
   return (
     <Modal
+      title="Log in"
+      icon={<Logo scale={2} />}
       onClose={handleClose}
       isClosing={isClosing}
-      className="md:max-w-sm w-full"
+      className="md:max-w-sm"
     >
-      <form
-        onSubmit={handleLogin}
-        className="flex flex-col w-full text-left select-none"
-      >
-        {/* HEADER */}
-        <div className="p-4 pt-5 px-6 flex justify-between items-center border-b border-white/5">
-          <h3 className="text-sm font-semibold text-neutral-400 uppercase tracking-widest px-1">
-            Log In
-          </h3>
-          <button
-            type="button"
-            onClick={handleClose}
-            className="p-3 -m-3 text-neutral-500 hover:text-white transition-colors cursor-pointer"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* FORM CONTENT */}
-        <div className="p-6 space-y-4">
-          {/* Email */}
-          <div className="flex flex-col">
-            <label className="text-[11px] md:text-[10px] font-semibold text-neutral-500 uppercase tracking-widest px-1 mb-0.5 2xl:mb-1">
-              Email address
-            </label>
+      <form onSubmit={handleLogin} className="flex flex-col text-left">
+        <div className={MODAL_BODY}>
+          <Field label="Email">
             <input
               name="email"
               inputMode="email"
@@ -96,18 +61,13 @@ export default function LoginModal({ onClose }: Props) {
               autoCorrect="off"
               spellCheck={false}
               value={email}
-              placeholder="email@gmail.com"
+              placeholder="you@example.com"
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="username"
-              className="w-full bg-[#121212]/50 border border-white/5 rounded-xl py-2.5 px-4 text-xs 2xl:text-sm text-neutral-200 placeholder:text-neutral-600 focus:outline-none focus:border-indigo-500/50 transition-all"
+              className={INPUT}
             />
-          </div>
-
-          {/* Password */}
-          <div className="flex flex-col">
-            <label className="text-[11px] md:text-[10px] font-semibold text-neutral-500 uppercase tracking-widest mb-0.5 2xl:mb-1">
-              Password
-            </label>
+          </Field>
+          <Field label="Password">
             <input
               type="password"
               name="password"
@@ -115,28 +75,24 @@ export default function LoginModal({ onClose }: Props) {
               placeholder="••••••••"
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
-              className="w-full bg-[#121212]/50 border border-white/5 rounded-xl py-2.5 px-4 text-xs 2xl:text-sm text-neutral-200 placeholder:text-neutral-600 focus:outline-none focus:border-indigo-500/50 transition-all [&::-ms-reveal]:invert [&::-ms-reveal]:opacity-60 [&::-webkit-credentials-store-indicator]:invert"
+              className={`${INPUT} [&::-ms-reveal]:invert [&::-ms-reveal]:opacity-60`}
             />
-          </div>
+          </Field>
         </div>
 
-        {/* FOOTER & ACTIONS */}
-        <div className="p-5 border-t border-white/5 bg-[#0a0a0a]/70">
-          {errors.length > 0 && (
-            <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-xs space-y-1">
-              {errors.map((err, i) => (
-                <div key={i}>• {err}</div>
-              ))}
-            </div>
+        <div className={MODAL_FOOTER}>
+          <FormErrors errors={errors} />
+          <Button type="submit" disabled={mutation.isPending} variant="primary" size="lg">
+            {mutation.isPending ? "Logging in…" : "Log in"}
+          </Button>
+          {onSwitch && (
+            <p className="text-center text-sm text-fg-4">
+              New here?{" "}
+              <button type="button" onClick={onSwitch} className="text-pear hover:text-pear-light cursor-pointer">
+                Create an account
+              </button>
+            </p>
           )}
-
-          <button
-            type="submit"
-            disabled={mutation.isPending}
-            className="flex justify-center items-center cursor-pointer w-full bg-linear-to-br from-pink-400/15 via-violet-500/10 to-blue-500/20 hover:bg-violet-400/5 text-white py-3 rounded-xl text-xs 2xl:text-sm font-semibold shadow-md shadow-indigo-600/10 transition-all active:scale-98"
-          >
-            {mutation.isPending ? "Logging in..." : "Log In"}
-          </button>
         </div>
       </form>
     </Modal>

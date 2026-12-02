@@ -4,20 +4,23 @@
 
 A subscription manager I built to track what I'm actually spending on recurring services — clean architecture on the backend, background jobs, and a security audit before launch.
 
+**Live:** [pare.kasian.dev](https://pare.kasian.dev)
+
 ---
 
 ## What it does
 
-<p>
-    <img src="https://github.com/user-attachments/assets/0931b7e1-d1ab-4850-a62d-c6c3ae50c1bb" width="49%" />
-    <img src="https://github.com/user-attachments/assets/4b791461-794b-4050-a0fd-240122e87da3" width="49%" />
-</p>
-
-- Track subscriptions across different billing cycles (monthly, yearly, weekly)
-- Multi-currency support with live exchange rates (proxied through the backend)
+- Track subscriptions across billing cycles: monthly, yearly, weekly and every 28 days
+- Multi-currency support with live exchange rates (proxied through the backend); each price stays in its own currency, totals are shown in yours
 - Email reminders 3 days before a renewal
-- Analytics: monthly spend, yearly projection, billing cycle breakdown
-- Dashboard with upcoming payments sorted by date
+- Dashboard: what you spend a month, the next payment, what comes after it, and the biggest costs
+- Analytics: where the money goes, the split by billing cycle, the next 30 days, and how much you've paid so far
+
+---
+
+## Design
+
+Built around a 12×12 pixel pear. *Pare* sounds like *pear*, and to pare is to cut the peel off a fruit — or to cut spending down. The palette comes from the sprite (pear greens, peel cream, the stem's amber), the background is a dithered pixel canvas, and every subscription has a "peel" bar showing how far its billing cycle has gone. The charts are pixel grids built from plain elements, with no chart library.
 
 ---
 
@@ -25,9 +28,9 @@ A subscription manager I built to track what I'm actually spending on recurring 
 
 **Backend** — ASP.NET Core 10, Clean Architecture (`Domain` / `Application` / `Infrastructure` / `API`), CQRS with MediatR, FluentValidation, EF Core + PostgreSQL 18, Hangfire for background jobs, Serilog, Resend for transactional email
 
-**Frontend** — React 19 + Vite + TypeScript, Tailwind CSS v4, TanStack Query v5, Zustand, Recharts, React Router v7
+**Frontend** — React 19 + Vite + TypeScript, Tailwind CSS v4, TanStack Query v5, Zustand, React Router v7, self-hosted fonts via Fontsource
 
-**Infra** — Docker Compose (base / override / prod), Caddy as a reverse proxy with automatic TLS, GitHub Actions CI, Hetzner VPS
+**Infra** — Docker Compose (base / override / prod), Caddy as a reverse proxy with automatic TLS, GitHub Actions CI and deploy, Hetzner VPS
 
 ---
 
@@ -57,8 +60,8 @@ JWT access tokens (15 min) + rotating refresh tokens in `httpOnly`, `Secure`, `S
 **Prerequisites:** Docker, .NET 10 SDK (for local dev without Docker)
 
 ```bash
-git clone https://github.com/shimiio/pare
-cd pare
+git clone https://github.com/shimiio/pare-app
+cd pare-app
 
 cp .env.example .env
 # fill in the values
@@ -69,7 +72,7 @@ cp .env.example .env
 docker compose -f docker-compose.yml -f docker-compose.override.yml up --build
 ```
 
-The override file swaps Resend for Mailpit (local SMTP) and exposes the DB port. Email UI is at `http://localhost:8025`.
+The override file runs Caddy locally, swaps Resend for Mailpit (local SMTP) and exposes the DB port. Email UI is at `http://localhost:8025`.
 
 For local backend dev without Docker, fill in `backend/src/Pare.API/appsettings.Development.json` and run:
 
@@ -92,9 +95,9 @@ dotnet test backend/
 cd frontend && pnpm test:run
 ```
 
-Backend: xUnit + Moq + FluentAssertions — unit tests for domain logic (billing date calculation), validators, and service behavior.
+Backend: xUnit + Moq + FluentAssertions — unit tests for domain logic (billing date calculation, including month ends and leap years), validators, service behavior, and the email templates.
 
-Frontend: Vitest — utility functions (dates, currency conversion and formatting, error extraction) and the shared loading/error components.
+Frontend: Vitest — utility functions (calendar-day dates, payment schedules, currency conversion and formatting, error extraction) and the shared loading/error components.
 
 ---
 
@@ -113,7 +116,7 @@ A later code review found 5 more, including a registration race that allowed dup
 
 ## Deployment
 
-Hetzner VPS, Caddy handles TLS automatically. Three-Compose-file setup:
+Hetzner VPS. A push to `main` deploys through GitHub Actions. Caddy runs on the VPS outside this project: it handles TLS and reaches the API and frontend over an external `edge` Docker network. Three-Compose-file setup:
 
 ```bash
 docker compose \

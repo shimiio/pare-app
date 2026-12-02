@@ -1,10 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2">
-  <defs>
-    <linearGradient id="grad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ec4899"/>
-      <stop offset="50%" stop-color="#8b5cf6"/>
-      <stop offset="100%" stop-color="#3b82f6"/>
-    </linearGradient>
-  </defs>
-  <path stroke="url(#grad)" d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- The pare pear (art/pare.aseprite), 12x12 on a 16x16 canvas: a whole number of
+       screen pixels per sprite pixel at 16 and 32 px, so the edges stay sharp. -->
+  <rect x="6" y="2" width="1" height="1" fill="#17171c"/>
+  <rect x="8" y="2" width="2" height="1" fill="#17171c"/>
+  <rect x="6" y="3" width="1" height="1" fill="#b8862a"/>
+  <rect x="7" y="3" width="1" height="1" fill="#17171c"/>
+  <rect x="8" y="3" width="1" height="1" fill="#c8e27a"/>
+  <rect x="9" y="3" width="1" height="1" fill="#8fbf3a"/>
+  <rect x="10" y="3" width="1" height="1" fill="#17171c"/>
+  <rect x="5" y="4" width="1" height="1" fill="#17171c"/>
+  <rect x="6" y="4" width="2" height="1" fill="#f2e8c4"/>
+  <rect x="8" y="4" width="2" height="1" fill="#17171c"/>
+  <rect x="4" y="5" width="1" height="1" fill="#17171c"/>
+  <rect x="5" y="5" width="3" height="1" fill="#f2e8c4"/>
+  <rect x="8" y="5" width="1" height="1" fill="#d8c98f"/>
+  <rect x="9" y="5" width="1" height="1" fill="#17171c"/>
+  <rect x="4" y="6" width="1" height="1" fill="#17171c"/>
+  <rect x="5" y="6" width="3" height="1" fill="#f2e8c4"/>
+  <rect x="8" y="6" width="1" height="1" fill="#d8c98f"/>
+  <rect x="9" y="6" width="1" height="1" fill="#17171c"/>
+  <rect x="4" y="7" width="1" height="1" fill="#17171c"/>
+  <rect x="5" y="7" width="2" height="1" fill="#f2e8c4"/>
+  <rect x="7" y="7" width="2" height="1" fill="#d8c98f"/>
+  <rect x="9" y="7" width="1" height="1" fill="#4f7a1f"/>
+  <rect x="10" y="7" width="1" height="1" fill="#8fbf3a"/>
+  <rect x="3" y="8" width="1" height="1" fill="#17171c"/>
+  <rect x="4" y="8" width="1" height="1" fill="#c8e27a"/>
+  <rect x="5" y="8" width="4" height="1" fill="#8fbf3a"/>
+  <rect x="9" y="8" width="1" height="1" fill="#4f7a1f"/>
+  <rect x="10" y="8" width="1" height="1" fill="#17171c"/>
+  <rect x="11" y="8" width="1" height="1" fill="#8fbf3a"/>
+  <rect x="12" y="8" width="1" height="1" fill="#f2e8c4"/>
+  <rect x="2" y="9" width="1" height="1" fill="#17171c"/>
+  <rect x="3" y="9" width="1" height="1" fill="#c8e27a"/>
+  <rect x="4" y="9" width="5" height="1" fill="#8fbf3a"/>
+  <rect x="9" y="9" width="1" height="1" fill="#4f7a1f"/>
+  <rect x="10" y="9" width="1" height="1" fill="#17171c"/>
+  <rect x="12" y="9" width="1" height="1" fill="#8fbf3a"/>
+  <rect x="13" y="9" width="1" height="1" fill="#f2e8c4"/>
+  <rect x="2" y="10" width="1" height="1" fill="#17171c"/>
+  <rect x="3" y="10" width="1" height="1" fill="#c8e27a"/>
+  <rect x="4" y="10" width="5" height="1" fill="#8fbf3a"/>
+  <rect x="9" y="10" width="1" height="1" fill="#4f7a1f"/>
+  <rect x="10" y="10" width="1" height="1" fill="#17171c"/>
+  <rect x="12" y="10" width="1" height="1" fill="#f2e8c4"/>
+  <rect x="13" y="10" width="1" height="1" fill="#8fbf3a"/>
+  <rect x="2" y="11" width="1" height="1" fill="#17171c"/>
+  <rect x="3" y="11" width="1" height="1" fill="#c8e27a"/>
+  <rect x="4" y="11" width="5" height="1" fill="#8fbf3a"/>
+  <rect x="9" y="11" width="1" height="1" fill="#4f7a1f"/>
+  <rect x="10" y="11" width="1" height="1" fill="#17171c"/>
+  <rect x="12" y="11" width="1" height="1" fill="#8fbf3a"/>
+  <rect x="13" y="11" width="1" height="1" fill="#f2e8c4"/>
+  <rect x="3" y="12" width="1" height="1" fill="#17171c"/>
+  <rect x="4" y="12" width="1" height="1" fill="#4f7a1f"/>
+  <rect x="5" y="12" width="3" height="1" fill="#8fbf3a"/>
+  <rect x="8" y="12" width="2" height="1" fill="#4f7a1f"/>
+  <rect x="10" y="12" width="1" height="1" fill="#17171c"/>
+  <rect x="11" y="12" width="1" height="1" fill="#f2e8c4"/>
+  <rect x="12" y="12" width="1" height="1" fill="#8fbf3a"/>
+  <rect x="4" y="13" width="5" height="1" fill="#17171c"/>
+  <rect x="11" y="13" width="1" height="1" fill="#8fbf3a"/>
 </svg>

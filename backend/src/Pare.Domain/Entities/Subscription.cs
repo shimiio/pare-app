@@ -4,17 +4,33 @@ namespace Pare.Domain.Entities;
 
 public sealed class Subscription
 {
-    public DateOnly CalculateNextBillingDate()
+    // The first payment after `after` (the current payment date when left out), counted
+    // from the start date. Counting every payment from the start keeps its day of the month:
+    // a subscription from 31 January pays on 28 February and on 31 March again. Adding a
+    // month to the previous payment would leave it on the 28th for good after February.
+    // The frontend counts the same way (calculateNextBilling), so both agree on the date.
+    public DateOnly CalculateNextBillingDate(DateOnly? after = null)
     {
-        return BillingCycle switch
+        var from = after ?? NextBillingDate;
+        var anchor = StartDate == default ? NextBillingDate : StartDate;
+
+        for (var k = 0; ; k++)
         {
-            BillingCycle.Monthly => NextBillingDate.AddMonths(1),
-            BillingCycle.Yearly => NextBillingDate.AddYears(1),
-            BillingCycle.Weekly => NextBillingDate.AddDays(7),
-            BillingCycle.EveryTwentyEightDays => NextBillingDate.AddDays(28),
-            _ => NextBillingDate
-        };
+            var payment = PaymentAt(anchor, k);
+            if (payment is null) return NextBillingDate; // unknown cycle: leave the date alone
+            if (payment > from) return payment.Value;
+        }
     }
+
+    // The k-th payment from the anchor; k = 0 is the anchor itself
+    private DateOnly? PaymentAt(DateOnly anchor, int k) => BillingCycle switch
+    {
+        BillingCycle.Monthly => anchor.AddMonths(k),
+        BillingCycle.Yearly => anchor.AddYears(k),
+        BillingCycle.Weekly => anchor.AddDays(7 * k),
+        BillingCycle.EveryTwentyEightDays => anchor.AddDays(28 * k),
+        _ => null
+    };
 
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;

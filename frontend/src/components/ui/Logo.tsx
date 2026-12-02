@@ -1,9 +1,24 @@
-import { Sparkle } from "lucide-react";
+// The pear sprite is 12x12 pixels; it is only ever shown at a whole multiple of that size, so
+// every sprite pixel covers the same number of screen pixels and the edges stay sharp.
+const SPRITE_SIZE = 12;
 
-export default function Logo() {
+interface LogoProps {
+  scale?: 1 | 2 | 3 | 4 | 6 | 8;
+  className?: string;
+}
+
+export default function Logo({ scale = 2, className = "" }: LogoProps) {
+  const size = SPRITE_SIZE * scale;
+
   return (
-    <div className="flex items-center justify-center">
-      <Sparkle className="h-5 w-5 stroke-[url(#my-lucide-gradient)] drop-shadow-lg" />
-    </div>
+    <img
+      src="/sprites/pare.png"
+      width={size}
+      height={size}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      className={`pixelated shrink-0 select-none ${className}`}
+    />
   );
 }
