@@ -12,11 +12,10 @@ interface StatusPageProps {
 }
 
 // A page that only says one thing, like a 404 or the result of an email link: the brand
-// on top, one card in the middle, the credits below. It scrolls on its own because the
-// body does not (see index.html), and these pages sit outside the app layouts.
+// on top, one card in the middle, the credits below. These pages sit outside the app layouts.
 export default function StatusPage({ mark, title, children, action }: StatusPageProps) {
   return (
-    <div className="flex h-dvh flex-col items-center overflow-y-auto px-4 text-fg">
+    <div className="flex min-h-dvh flex-col items-center px-4 text-fg">
       <Link to="/" aria-label="pare, home" className="mt-10 md:mt-14 rounded-lg">
         <Brand />
       </Link>

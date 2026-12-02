@@ -23,6 +23,19 @@ export default function Modal({ onClose, isClosing, title, icon, className = "",
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  // The page behind must not scroll while the modal is open. The padding takes the place
+  // of the scrollbar that goes away, so the page does not jump sideways on desktop.
+  useEffect(() => {
+    const { overflow, paddingRight } = document.body.style;
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.overflow = "hidden";
+    if (scrollbar > 0) document.body.style.paddingRight = `${scrollbar}px`;
+    return () => {
+      document.body.style.overflow = overflow;
+      document.body.style.paddingRight = paddingRight;
+    };
+  }, []);
+
   return (
     <div
       className={`flex fixed inset-0 items-end md:items-center justify-center md:p-3 bg-ink/60 z-50 ${isClosing ? "animate-fadeOut" : "animate-fadeIn"}`}

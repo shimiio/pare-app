@@ -19,7 +19,7 @@ export default function MainWindow() {
   const [modal, setModal] = useState<"login" | "signup" | null>(null);
 
   return (
-    <div className="flex flex-col items-center mx-auto justify-between gap-10 min-h-full">
+    <div className="flex flex-col items-center mx-auto justify-between gap-10 flex-1">
       <div className="flex flex-col items-center w-full max-w-sm md:max-w-none md:w-auto px-4 md:px-0 mt-16 md:mt-27 2xl:mt-37">
         <Brand size="lg" className="mb-13" />
 

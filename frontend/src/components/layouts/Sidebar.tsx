@@ -10,7 +10,7 @@ export default function Sidebar() {
   const { data } = useUser();
 
   return (
-    <nav className="hidden md:flex w-56 2xl:w-64 shrink-0 flex-col bg-surface/25 backdrop-blur-md transform-gpu px-3 pb-4">
+    <nav className="hidden md:flex sticky top-0 h-dvh w-56 2xl:w-64 shrink-0 flex-col bg-surface/25 backdrop-blur-md transform-gpu px-3 pb-4">
       {/* As tall as the header, so the logo and the page title sit on one line */}
       <div className={cn(BAR_HEIGHT, "flex shrink-0 items-center px-3")}>
         <Brand />

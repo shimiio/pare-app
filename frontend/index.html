@@ -26,15 +26,18 @@
     <meta property="og:url" content="https://pare.kasian.dev" />
     <meta property="og:type" content="website" />
     <style>
+      /* The page itself scrolls (no overflow: hidden here): phone browsers only tuck their
+         toolbars away when the document scrolls, not a box inside it. */
       html,
       body {
         margin: 0;
         min-height: 100%;
-        overflow: hidden;
         background-color: #13110d;
       }
       body {
         background-color: transparent;
+        /* Nothing may push the page sideways; clip, unlike hidden, keeps sticky working */
+        overflow-x: clip;
       }
     </style>
   </head>
