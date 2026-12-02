@@ -3,6 +3,7 @@ import {
   type BillingCycleValue,
   type Subscription,
 } from "../types";
+import { nthPayment, utcDay } from "./analyticsUtils";
 
 // price input validation
 export const sanitizePriceInput = (value: string): string | null => {
@@ -12,7 +13,9 @@ export const sanitizePriceInput = (value: string): string | null => {
   return null;
 };
 
-// calculate the next billing date between start date and cycle
+// The first payment after today, counted from the start date. Counting every payment from
+// the start (not from the previous one) keeps the day: 31 Jan, 28 Feb, 31 Mar. Stepping
+// from the previous date would turn 31 Jan + 1 month into 3 March.
 export const calculateNextBilling = (
   startDateStr: string,
   cycle: BillingCycleValue,
@@ -20,40 +23,17 @@ export const calculateNextBilling = (
 ): string => {
   if (!startDateStr) return "";
 
-  const [year, month, day] = startDateStr.split("-").map(Number);
-  const nextBilling = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
-
-  const todayUTC = new Date(
-    Date.UTC(
-      referenceDate.getUTCFullYear(),
-      referenceDate.getUTCMonth(),
-      referenceDate.getUTCDate(),
-      12,
-      0,
-      0,
-    ),
-  );
-
-  while (nextBilling <= todayUTC) {
-    if (cycle === BillingCycle.Monthly) {
-      nextBilling.setUTCMonth(nextBilling.getUTCMonth() + 1);
-    } else if (cycle === BillingCycle.Yearly) {
-      nextBilling.setUTCFullYear(nextBilling.getUTCFullYear() + 1);
-    } else if (cycle === BillingCycle.Weekly) {
-      nextBilling.setUTCDate(nextBilling.getUTCDate() + 7);
-    } else if (cycle === BillingCycle.EveryTwentyEightDays) {
-      nextBilling.setUTCDate(nextBilling.getUTCDate() + 28);
-    } else {
-      break;
-    }
-  }
-
-  const yyyy = nextBilling.getUTCFullYear();
-  const mm = String(nextBilling.getUTCMonth() + 1).padStart(2, "0");
-  const dd = String(nextBilling.getUTCDate()).padStart(2, "0");
-
-  return `${yyyy}-${mm}-${dd}`;
+  const today = utcDay(referenceDate);
+  let k = 0;
+  // 10000 weekly payments are about 190 years: a safety limit, not a real case
+  while (k < 10000 && nthPayment(startDateStr, cycle, k) <= today) k++;
+  return new Date(nthPayment(startDateStr, cycle, k)).toISOString().slice(0, 10);
 };
+
+// Today's date in the user's time zone as yyyy-mm-dd, the value a date input expects.
+// toISOString() would give the UTC date, which is yesterday just after midnight in Europe.
+export const todayIso = (now: Date = new Date()): string =>
+  new Date(utcDay(now)).toISOString().slice(0, 10);
 
 // format the next billing
 export const formatNextBilling = (isoDate: string): string => {
@@ -102,4 +82,46 @@ export const getYearlyExpenses = (
 ) => {
   const monthly = getMonthlyExpenses(subscription, toDefaultCurrency);
   return monthly * 12;
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const daysInMonth = (year: number, monthIndex: number) =>
+  new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+
+export interface BillingCycleSpan {
+  start: Date; // the payment before the next one
+  end: Date; // the next payment
+  progress: number; // 0 right after a payment, 1 on the day of the next
+}
+
+// Where today falls between the previous payment and the next one. The previous payment is
+// the next billing date stepped one cycle back; a month back from 31 March is 28/29 February,
+// not 3 March. Dates are compared as calendar days, so the time of day does not matter.
+export const getBillingCycleSpan = (
+  sub: Pick<Subscription, "nextBillingDate" | "billingCycle">,
+  now: Date = new Date(),
+): BillingCycleSpan => {
+  const [y, m, d] = sub.nextBillingDate.slice(0, 10).split("-").map(Number);
+  const end = Date.UTC(y, m - 1, d);
+
+  let start: number;
+  switch (sub.billingCycle) {
+    case BillingCycle.Yearly:
+      start = Date.UTC(y - 1, m - 1, Math.min(d, daysInMonth(y - 1, m - 1)));
+      break;
+    case BillingCycle.Weekly:
+      start = end - 7 * DAY_MS;
+      break;
+    case BillingCycle.EveryTwentyEightDays:
+      start = end - 28 * DAY_MS;
+      break;
+    default:
+      start = Date.UTC(y, m - 2, Math.min(d, daysInMonth(y, m - 2)));
+  }
+
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const progress = Math.min(1, Math.max(0, (today - start) / (end - start)));
+
+  return { start: new Date(start), end: new Date(end), progress };
 };

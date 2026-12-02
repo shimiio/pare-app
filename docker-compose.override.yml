@@ -15,3 +15,20 @@ services:
     container_name: pare-mailpit
     ports:
       - "8025:8025"
+
+  caddy:
+    image: caddy:latest
+    container_name: pare-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - APP_DOMAIN=${APP_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+      - frontend

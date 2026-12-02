@@ -1,14 +1,11 @@
-import { lazy, Suspense, useEffect } from "react";
+import { useEffect } from "react";
 import { RouterProvider } from "react-router-dom";
 import { router } from "./router";
 import { useAuthStore } from "./store/useAuthStore";
 import axios from "axios";
 import { refreshSession, isSessionEnded } from "./api/auth";
 import LoadingState from "./components/ui/LoadingState";
-import { DESKTOP_QUERY, useMediaQuery } from "./hooks/useMediaQuery";
-
-// Separate chunk: three.js and the WebGL canvas are downloaded only when Silk is actually shown
-const Silk = lazy(() => import("./components/Silk"));
+import PixelBackground from "./components/PixelBackground";
 
 const STARTUP_REFRESH_ATTEMPTS = 3;
 
@@ -24,11 +21,6 @@ export default function App() {
   const clearAuth = useAuthStore((state) => state.clearAuth);
   const setLoading = useAuthStore((state) => state.setLoading);
   const isLoading = useAuthStore((state) => state.isLoading);
-  // Phones get the static gradient: a full-screen WebGL animation costs battery and heat there.
-  // Same for anyone who asked the system for less motion.
-  const showSilk = useMediaQuery(
-    `${DESKTOP_QUERY} and (prefers-reduced-motion: no-preference)`,
-  );
 
   useEffect(() => {
     let cancelled = false;
@@ -60,7 +52,7 @@ export default function App() {
 
   if (isLoading) {
     return (
-      <div className="flex h-dvh items-center justify-center bg-[#121212]">
+      <div className="flex h-dvh items-center justify-center bg-canvas">
         <LoadingState />
       </div>
     );
@@ -68,36 +60,7 @@ export default function App() {
 
   return (
     <>
-      <div className="fixed inset-0 -z-10 silk-fallback">
-        <svg className="absolute w-0 h-0" width="0" height="0">
-          <defs>
-            <linearGradient
-              id="my-lucide-gradient"
-              x1="0"
-              y1="0"
-              x2="24"
-              y2="24"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor="#ec4899" />{/* Tailwind pink-500 */}
-              <stop offset="50%" stopColor="#8b5cf6" />{/* Tailwind violet-500 */}
-              <stop offset="100%" stopColor="#3b82f6" />{/* Tailwind blue-500 */}
-            </linearGradient>
-          </defs>
-        </svg>
-
-        {showSilk && (
-          <Suspense fallback={null}>
-            <Silk
-              speed={1.5}
-              scale={0.7}
-              color="#212121"
-              noiseIntensity={1.7}
-              rotation={0}
-            />
-          </Suspense>
-        )}
-      </div>
+      <PixelBackground />
       <RouterProvider router={router} />
     </>
   );

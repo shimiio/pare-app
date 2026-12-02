@@ -30,7 +30,7 @@ describe("ErrorState", () => {
 
   it("should show the retrying label while a retry is in flight", () => {
     const html = renderToStaticMarkup(<ErrorState onRetry={vi.fn()} isRetrying />);
-    expect(html).toContain("Retrying...");
+    expect(html).toContain("Retrying…");
     expect(html).toContain("disabled");
   });
 });

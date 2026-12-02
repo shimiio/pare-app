@@ -1,9 +1,40 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
+/* opsz: the letters adapt to their size, tighter in headings, more open in small text */
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+@import "@fontsource-variable/pixelify-sans";
 
 @custom-variant dark (&:is(.dark *));
+
+/* The palette comes from the pear sprite (art/pare.aseprite): pear greens, peel cream,
+   the stem's amber and the ink outline. Everything else is a warm brown dark around them. */
+@theme {
+  --color-ink: #17171c; /* sprite outline; text on pear buttons */
+  --color-canvas: #13110d; /* page */
+  --color-surface: #1c1914; /* cards */
+  --color-raised: #26221b; /* inputs, hover, things above cards */
+
+  /* Text, from strongest to faintest */
+  --color-fg: #efe8d8;
+  --color-fg-2: #d3cab5;
+  --color-fg-3: #a89e88;
+  --color-fg-4: #847a66;
+  --color-fg-5: #5f584a;
+
+  --color-pear: #8fbf3a;
+  --color-pear-light: #c8e27a;
+  --color-pear-dark: #4f7a1f;
+  --color-peel: #f2e8c4;
+  --color-peel-shade: #d8c98f;
+  --color-stem: #b8862a;
+  --color-amber: #e0a845; /* "soon": the stem, lifted so it reads as text */
+  --color-danger: #e0664a; /* errors, deletes, overdue */
+
+  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-pixel: "Pixelify Sans Variable", ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+}
 
 @keyframes fadeIn {
   from {
@@ -53,16 +84,9 @@
   animation: fadeOut 0.3s ease-out;
 }
 
-/* Static stand-in for the animated Silk background: what phones show, and what desktop shows
-   while three.js is still loading. Soft diagonal light on near-black, like Silk at rest. */
-.silk-fallback {
-  background-color: #0b0b0b;
-  background-image:
-    /* grain, drawn by public/grain.svg and tiled */
-    url("/grain.svg"),
-    radial-gradient(ellipse 90% 55% at 10% 15%, rgb(255 255 255 / 0.07), transparent 70%),
-    radial-gradient(ellipse 80% 45% at 90% 60%, rgb(255 255 255 / 0.05), transparent 70%),
-    radial-gradient(ellipse 100% 40% at 35% 105%, rgb(255 255 255 / 0.045), transparent 70%);
+/* Pixel art keeps hard edges when scaled: show it only at whole multiples of its size */
+.pixelated {
+  image-rendering: pixelated;
 }
 
 @keyframes sheetIn {
@@ -113,9 +137,9 @@ textarea {
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #e5e5e5;
-  caret-color: #e5e5e5;
-  box-shadow: 0 0 0 1000px #121212 inset;
+  -webkit-text-fill-color: var(--color-fg);
+  caret-color: var(--color-fg);
+  box-shadow: 0 0 0 1000px var(--color-raised) inset;
 }
 
 /* iOS Safari zooms the page when a focused field is smaller than 16px */
@@ -127,9 +151,9 @@ input:-webkit-autofill:focus {
   }
 }
 
+/* shadcn's token names, pointed at the pear palette, so any shadcn component added later
+   already matches the app */
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: "Inter Variable", sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -171,72 +195,38 @@ input:-webkit-autofill:focus {
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --background: var(--color-canvas);
+  --foreground: var(--color-fg);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-fg);
+  --popover: var(--color-raised);
+  --popover-foreground: var(--color-fg);
+  --primary: var(--color-pear);
+  --primary-foreground: var(--color-ink);
+  --secondary: var(--color-raised);
+  --secondary-foreground: var(--color-fg);
+  --muted: var(--color-raised);
+  --muted-foreground: var(--color-fg-3);
+  --accent: var(--color-raised);
+  --accent-foreground: var(--color-fg);
+  --destructive: var(--color-danger);
+  --border: rgb(239 232 216 / 0.08);
+  --input: rgb(239 232 216 / 0.12);
+  --ring: var(--color-pear);
+  --chart-1: var(--color-pear);
+  --chart-2: var(--color-peel);
+  --chart-3: var(--color-amber);
+  --chart-4: var(--color-pear-dark);
+  --chart-5: var(--color-peel-shade);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar: var(--color-surface);
+  --sidebar-foreground: var(--color-fg);
+  --sidebar-primary: var(--color-pear);
+  --sidebar-primary-foreground: var(--color-ink);
+  --sidebar-accent: var(--color-raised);
+  --sidebar-accent-foreground: var(--color-fg);
+  --sidebar-border: rgb(239 232 216 / 0.08);
+  --sidebar-ring: var(--color-pear);
 }
 
 @layer base {
@@ -249,5 +239,9 @@ input:-webkit-autofill:focus {
   }
   html {
     @apply font-sans;
+    color-scheme: dark;
+  }
+  ::selection {
+    background-color: rgb(143 191 58 / 0.35);
   }
 }

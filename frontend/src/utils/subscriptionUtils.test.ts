@@ -6,6 +6,8 @@ import {
   getMonthlyAmount,
   getYearlyExpenses,
   getMonthlyExpenses,
+  getBillingCycleSpan,
+  todayIso,
 } from "./subscriptionUtils";
 
 const createSubscription = (partial: Partial<Subscription>): Subscription => ({
@@ -65,6 +67,17 @@ describe("calculateNextBilling", () => {
     expect(
       calculateNextBilling("2026-06-02", BillingCycle.EveryTwentyEightDays, referenceDate),
     ).toBe("2026-06-30");
+  });
+
+  it("should keep the 31st after a short month instead of moving to the 3rd", () => {
+    const midFeb = new Date(Date.UTC(2027, 1, 15, 12, 0, 0));
+    const midMar = new Date(Date.UTC(2027, 2, 15, 12, 0, 0));
+    expect(calculateNextBilling("2027-01-31", BillingCycle.Monthly, midFeb)).toBe("2027-02-28");
+    expect(calculateNextBilling("2027-01-31", BillingCycle.Monthly, midMar)).toBe("2027-03-31");
+  });
+
+  it("should move a start date of today to the next cycle", () => {
+    expect(calculateNextBilling("2026-06-15", BillingCycle.Weekly, referenceDate)).toBe("2026-06-22");
   });
 
   it("should roll a 28-day cycle forward past several periods", () => {
@@ -162,5 +175,55 @@ describe("Subscription Expenses Calculations", () => {
 
       expect(getYearlyExpenses(subs, mockToDefaultCurrency)).toBe(1320);
     });
+  });
+});
+
+describe("getBillingCycleSpan", () => {
+  const at = (iso: string) => new Date(`${iso}T15:00:00`);
+
+  it("should be halfway through a 30-day month on day 15", () => {
+    const sub = { nextBillingDate: "2026-12-01", billingCycle: BillingCycle.Monthly };
+    const span = getBillingCycleSpan(sub, at("2026-11-16"));
+    expect(span.start.toISOString().slice(0, 10)).toBe("2026-11-01");
+    expect(span.progress).toBe(0.5);
+  });
+
+  it("should step a month back to the last day of a shorter month", () => {
+    const sub = { nextBillingDate: "2026-03-31", billingCycle: BillingCycle.Monthly };
+    expect(getBillingCycleSpan(sub, at("2026-03-01")).start.toISOString().slice(0, 10)).toBe(
+      "2026-02-28",
+    );
+  });
+
+  it("should step a month back across the new year", () => {
+    const sub = { nextBillingDate: "2027-01-10", billingCycle: BillingCycle.Monthly };
+    expect(getBillingCycleSpan(sub, at("2027-01-01")).start.toISOString().slice(0, 10)).toBe(
+      "2026-12-10",
+    );
+  });
+
+  it("should use a year, 7 days and 28 days for the other cycles", () => {
+    const next = "2026-12-29";
+    const start = (billingCycle: Subscription["billingCycle"]) =>
+      getBillingCycleSpan({ nextBillingDate: next, billingCycle }, at("2026-12-28"))
+        .start.toISOString()
+        .slice(0, 10);
+    expect(start(BillingCycle.Yearly)).toBe("2025-12-29");
+    expect(start(BillingCycle.Weekly)).toBe("2026-12-22");
+    expect(start(BillingCycle.EveryTwentyEightDays)).toBe("2026-12-01");
+  });
+
+  it("should be fully peeled on the payment day and stay within 0..1", () => {
+    const sub = { nextBillingDate: "2026-12-08", billingCycle: BillingCycle.Weekly };
+    expect(getBillingCycleSpan(sub, at("2026-12-08")).progress).toBe(1);
+    expect(getBillingCycleSpan(sub, at("2026-12-20")).progress).toBe(1);
+    expect(getBillingCycleSpan(sub, at("2026-11-20")).progress).toBe(0);
+  });
+});
+
+describe("todayIso", () => {
+  it("should give the local date, not the UTC one", () => {
+    // 00:30 local time on 2 Dec; in any zone east of UTC the UTC date is still 1 Dec
+    expect(todayIso(new Date(2026, 11, 2, 0, 30))).toBe("2026-12-02");
   });
 });

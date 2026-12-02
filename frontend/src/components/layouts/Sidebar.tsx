@@ -1,55 +1,61 @@
 import { NavLink } from "react-router-dom";
-import {
-  LayoutDashboard,
-  CreditCard,
-  ChartNoAxesColumn,
-  Settings,
-  CircleUserRound,
-} from "lucide-react";
-import Logo from "#components/ui/Logo";
+import { cn } from "#lib/utils";
+import Avatar from "#components/ui/Avatar";
+import Brand from "#components/ui/Brand";
 import { useUser } from "#hooks/useUser";
-
-const navItems = [
-  { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-  { label: "Subscriptions", path: "/subscriptions", icon: CreditCard },
-  { label: "Analytics", path: "/analytics", icon: ChartNoAxesColumn },
-  { label: "Settings", path: "/settings", icon: Settings },
-];
+import { navItems } from "./navItems";
+import { BAR_HEIGHT } from "./barHeight";
 
 export default function Sidebar() {
   const { data } = useUser();
 
   return (
-    <nav className="hidden md:flex flex-col border-r border-white/5 bg-[#121212]/10 backdrop-blur-md p-2 py-10 2xl:py-12">
-      <div className="flex flex-row items-center mb-15 2xl:mb-17 gap-2 mx-auto">
-        <Logo />
-        <span className="flex text-xl items-center font-medium">Pare</span>
+    <nav className="hidden md:flex sticky top-0 h-dvh w-56 2xl:w-64 shrink-0 flex-col bg-surface/25 backdrop-blur-md transform-gpu px-3 pb-4">
+      {/* As tall as the header, so the logo and the page title sit on one line */}
+      <div className={cn(BAR_HEIGHT, "flex shrink-0 items-center px-3")}>
+        <Brand />
       </div>
 
-      <div className="flex flex-col h-full justify-between">
-        <div className="flex flex-col space-y-1.5">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              className={({ isActive }) =>
-                `flex flex-row items-center 2xl:text-lg p-1.5 px-4 2xl:px-6 rounded-lg 2xl:rounded-xl gap-2 hover:text-white hover:bg-white/5 active:text-white/80 transition duration-200 ease-in-out ${isActive ? "text-white bg-white/5" : "text-white/60"}`
-              }
-            >
-              <item.icon className="h-4 w-4" />
-              <span>{item.label}</span>
-            </NavLink>
-          ))}
-        </div>
-
-        <div className="flex flex-row items-center gap-2 p-3 border-t border-white/5">
-          <CircleUserRound className="opacity-60 h-5 w-5 2xl:h-6 2xl:w-6" />
-          <div>
-            <p className="flex flex-row gap-1 text-sm 2xl:text-base">{data?.name}</p>
-            <p className="text-white/40 text-[11px] 2xl:text-xs">{data?.email}</p>
-          </div>
-        </div>
+      <div className="mt-4 flex flex-col gap-1">
+        {navItems.map((item) => (
+          <NavLink
+            key={item.path}
+            to={item.path}
+            className={({ isActive }) =>
+              cn(
+                "group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm 2xl:text-base transition-colors duration-200",
+                isActive ? "bg-fg/6 text-fg" : "text-fg-3 hover:bg-fg/4 hover:text-fg",
+              )
+            }
+          >
+            {({ isActive }) => (
+              <>
+                {/* A square pixel of pear on the edge marks where you are */}
+                {isActive && (
+                  <span aria-hidden="true" className="absolute -left-3 h-4 w-1 bg-pear" />
+                )}
+                <item.icon
+                  size={16}
+                  className={cn("shrink-0 transition-colors", isActive && "text-pear")}
+                />
+                <span>{item.label}</span>
+              </>
+            )}
+          </NavLink>
+        ))}
       </div>
+
+      {/* Who is signed in; their settings are one click away */}
+      <NavLink
+        to="/settings"
+        className="mt-auto flex items-center gap-3 rounded-xl p-2 transition-colors duration-200 hover:bg-fg/4"
+      >
+        <Avatar name={data?.name} size="sm" />
+        <div className="min-w-0">
+          <p className="truncate text-sm text-fg">{data?.name}</p>
+          <p className="truncate text-xs text-fg-4">{data?.email}</p>
+        </div>
+      </NavLink>
     </nav>
   );
 }
