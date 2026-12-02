@@ -25,6 +25,7 @@ import LoadingState from "#components/ui/LoadingState";
 import ErrorState from "#components/ui/ErrorState";
 import { CARD } from "../components/ui/surfaces";
 import PeelBar from "#components/ui/PeelBar";
+import { pageWidth } from "../components/layouts/navItems";
 
 const LATER_COUNT = 5;
 const BIGGEST_COUNT = 3;
@@ -95,7 +96,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <div className="max-w-4xl 2xl:max-w-5xl mx-auto px-4 py-6 md:py-8 flex flex-col gap-6 md:gap-8">
+      <div className={`${pageWidth("/dashboard")} mx-auto px-4 py-6 md:py-8 flex flex-col gap-6 md:gap-8`}>
         <section className="grid grid-cols-1 md:grid-cols-5 gap-4">
           {/* What it all costs */}
           <div className={`${CARD} md:col-span-3 p-5 md:p-6 flex flex-col justify-between gap-6`}>
@@ -134,7 +135,7 @@ export default function Dashboard() {
           {/* The next payment, with its cycle as a big peel */}
           <button
             onClick={() => openEdit(next)}
-            className={`${CARD} md:col-span-2 p-5 md:p-6 flex flex-col justify-between gap-5 text-left hover:border-fg/12 transition-colors duration-200 cursor-pointer`}
+            className={`${CARD} md:col-span-2 p-5 md:p-6 flex flex-col justify-between gap-5 text-left hover:bg-surface/65 transition-colors duration-200 cursor-pointer`}
           >
             <div>
               <p className="text-sm text-fg-3">Next payment</p>

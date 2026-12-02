@@ -14,6 +14,7 @@ import NextDays from "#components/analytics/NextDays";
 import PaidSoFar from "#components/analytics/PaidSoFar";
 import CycleSplit from "#components/analytics/CycleSplit";
 import { CARD } from "../components/ui/surfaces";
+import { pageWidth } from "../components/layouts/navItems";
 
 const WINDOW_DAYS = 30;
 
@@ -127,7 +128,7 @@ export default function Analytics() {
   }));
 
   return (
-    <div className="max-w-5xl 2xl:max-w-6xl mx-auto px-4 py-6 md:py-8 flex flex-col gap-6 md:gap-8">
+    <div className={`${pageWidth("/analytics")} mx-auto px-4 py-6 md:py-8 flex flex-col gap-6 md:gap-8`}>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         <Stat
           label="Next 30 days"

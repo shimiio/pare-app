@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
+import Avatar from "#components/ui/Avatar";
 import Button from "#components/ui/Button";
 import { CARD } from "../../components/ui/surfaces";
 import { logout } from "../../api/auth";
@@ -31,12 +32,7 @@ export default function AccountSection({ user }: { user: User }) {
     <>
       {/* Who is signed in, and the way out */}
       <div className={`${CARD} flex items-center gap-4 p-4 md:p-5`}>
-        <span
-          aria-hidden="true"
-          className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-pear/15 font-pixel text-2xl text-pear"
-        >
-          {user.name.trim().charAt(0).toUpperCase() || "?"}
-        </span>
+        <Avatar name={user.name} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-lg font-semibold text-fg">{user.name}</p>
           <p className="truncate text-sm text-fg-4">{user.email}</p>

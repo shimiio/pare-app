@@ -11,8 +11,9 @@ import { formatCurrency } from "../utils/formatUtils";
 import NoActiveSubscriptions from "#components/ui/NoActiveSubscriptions";
 import LoadingState from "#components/ui/LoadingState";
 import ErrorState from "#components/ui/ErrorState";
-import { CARD } from "../components/ui/surfaces";
+import { CARD, GLASS } from "../components/ui/surfaces";
 import Button from "#components/ui/Button";
+import { pageWidth } from "../components/layouts/navItems";
 
 const LIST = `${CARD} overflow-hidden divide-y divide-fg/5`;
 
@@ -92,12 +93,12 @@ export default function Subscriptions() {
       {data.length === 0 ? (
         <NoActiveSubscriptions onClick={() => setModal("create")} />
       ) : (
-        <div className="max-w-4xl 2xl:max-w-5xl mx-auto px-4 py-6 md:py-8 flex flex-col gap-6">
+        <div className={`${pageWidth("/subscriptions")} mx-auto px-4 py-6 md:py-8 flex flex-col gap-6`}>
           <div className="flex items-center justify-between gap-3">
             <div
               role="tablist"
               aria-label="Subscription status"
-              className="inline-flex min-w-0 p-1 gap-1 bg-surface/60 border border-fg/6 rounded-xl"
+              className={`${GLASS} inline-flex min-w-0 p-1 gap-1 rounded-xl`}
             >
               {tabs.map((t) => {
                 const selected = t.status === tab;

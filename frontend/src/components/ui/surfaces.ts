@@ -1,5 +1,10 @@
-// The translucent card every page section sits on; the pixel background shows through it
-export const CARD = "bg-surface/60 border border-fg/6 rounded-2xl";
+// Frosted glass at its weakest: the pixel background shows through, only softened. No
+// border: a faint light line along the top edge and the blur itself mark where it ends.
+export const GLASS =
+  "bg-surface/45 backdrop-blur-sm inset-shadow-2xs inset-shadow-fg/8 shadow-lg shadow-ink/15";
+
+// The card every page section sits on
+export const CARD = `${GLASS} rounded-2xl`;
 
 // Colors for things charted side by side, in the order they are handed out. All from the
 // pear sprite, picked so neighbours differ in lightness as well as in hue.

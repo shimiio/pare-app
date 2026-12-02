@@ -18,7 +18,7 @@ export function Section({
   return (
     <section className="flex flex-col gap-3">
       <h2 className={cn("px-1 text-sm font-medium", danger ? "text-danger" : "text-fg-3")}>{title}</h2>
-      <div className={cn(CARD, "divide-y divide-fg/6", danger && "border-danger/25 bg-danger/5")}>
+      <div className={cn(CARD, "divide-y divide-fg/6", danger && "bg-danger/6 inset-shadow-danger/25")}>
         {children}
       </div>
     </section>

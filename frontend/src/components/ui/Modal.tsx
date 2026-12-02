@@ -32,7 +32,7 @@ export default function Modal({ onClose, isClosing, title, icon, className = "",
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`w-full bg-surface/95 md:bg-surface/85 backdrop-blur-md border border-b-0 md:border-b border-fg/8 shadow-2xl shadow-ink/50 rounded-t-2xl md:rounded-2xl max-h-[90dvh] md:max-h-full overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] md:pb-0 ${isClosing ? "animate-modalOut" : "animate-modalIn"} ${className}`}
+        className={`w-full bg-surface/95 md:bg-surface/85 backdrop-blur-md inset-shadow-2xs inset-shadow-fg/10 shadow-2xl shadow-ink/50 rounded-t-2xl md:rounded-2xl max-h-[90dvh] md:max-h-full overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] md:pb-0 ${isClosing ? "animate-modalOut" : "animate-modalIn"} ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 px-5 md:px-6 pt-5 pb-4">

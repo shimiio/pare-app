@@ -1,33 +1,47 @@
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Calendar } from "lucide-react";
+import { cn } from "#lib/utils";
+import { navItems, pageWidth } from "./navItems";
+import { BAR_HEIGHT } from "./barHeight";
 
-const routeTitles: Record<string, string> = {
-  "/dashboard": "Dashboard",
-  "/subscriptions": "Subscriptions",
-  "/analytics": "Analytics",
-  "/settings": "Settings",
-};
-
-const today = new Date().toLocaleDateString("en-US", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-});
+const formatToday = () =>
+  new Date().toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" });
 
 export default function Header() {
-  const location = useLocation();
-  const currentTitle = routeTitles[location.pathname];
+  const { pathname } = useLocation();
+  const title = navItems.find((item) => item.path === pathname)?.label;
+  const ref = useRef<HTMLElement>(null);
+  // Clear over the top of the page; frosted once content scrolls under it
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const scroller = ref.current?.parentElement;
+    if (!scroller) return;
+    const update = () => setScrolled(scroller.scrollTop > 4);
+    update();
+    scroller.addEventListener("scroll", update, { passive: true });
+    return () => scroller.removeEventListener("scroll", update);
+  }, [pathname]);
 
   return (
-    <header className="hidden md:flex flex-row justify-between transform-gpu border-b border-fg/5 bg-surface/10 p-4 md:p-6 2xl:p-7 md:px-8 lg:px-24 2xl:px-40 backdrop-blur-md sticky top-0 z-10">
-      <div className="flex font-semibold text-fg items-center">
-        {currentTitle}
-      </div>
-      <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-surface/5 border border-fg/10 rounded-lg transition-colors">
-        <Calendar size={14} className="text-fg-3" strokeWidth={1.5} />
-        <p className="text-xs 2xl:text-sm font-medium text-fg">
-          <span className="text-fg-3 mr-1">Today is</span>
-          {today}
+    <header
+      ref={ref}
+      className={cn(
+        BAR_HEIGHT,
+        "sticky top-0 z-10 hidden md:flex shrink-0 items-center border-b md:px-6 transform-gpu transition-[background-color,border-color] duration-300",
+        scrolled
+          ? "border-fg/6 bg-canvas/50 backdrop-blur-md"
+          : "border-transparent",
+      )}
+    >
+      {/* Same width as the page below, so the title starts where the content starts */}
+      <div className={cn(pageWidth(pathname), "mx-auto flex w-full items-center justify-between px-4")}>
+        <h1 className="text-lg 2xl:text-xl font-semibold text-fg">{title}</h1>
+        <p className="flex items-center gap-2 text-xs 2xl:text-sm text-fg-3">
+          <Calendar size={14} strokeWidth={1.75} aria-hidden="true" />
+          {/* Read on every render, not once at load, so a tab left open overnight is right */}
+          {formatToday()}
         </p>
       </div>
     </header>

@@ -16,7 +16,8 @@ export default function AppLayout() {
         className={`flex-1 min-h-0 flex flex-col h-full overflow-y-auto relative pt-[env(safe-area-inset-top)] md:pt-0 ${BOTTOM_NAV_SPACE}`}
       >
         <Header />
-        <main className="flex-1 md:p-6">
+        {/* No top padding: the header above is already as tall as a bar */}
+        <main className="flex-1 md:px-6 md:pb-6">
           <Outlet />
         </main>
       </div>

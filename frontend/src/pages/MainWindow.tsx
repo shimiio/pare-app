@@ -1,11 +1,19 @@
 import { useState } from "react";
-import { Bell, Euro, ChartNoAxesColumn, Lock } from "lucide-react";
+import { Bell, Coins, ChartNoAxesColumn } from "lucide-react";
 import Brand from "#components/ui/Brand";
 import LoginModal from "#components/auth/LoginModal";
 import SignupModal from "#components/auth/SignupModal";
 import Button from "#components/ui/Button";
 import Logo from "#components/ui/Logo";
 import Credits from "#components/ui/Credits";
+import { CARD } from "../components/ui/surfaces";
+
+// What the app does, in the words the app itself uses on its pages
+const FEATURES = [
+  { icon: Bell, title: "Reminders", text: "An email 3 days before each payment" },
+  { icon: Coins, title: "Any currency", text: "Each price in its own currency, totals in yours" },
+  { icon: ChartNoAxesColumn, title: "Analytics", text: "Where the money goes, and what is due next" },
+];
 
 export default function MainWindow() {
   const [modal, setModal] = useState<"login" | "signup" | null>(null);
@@ -39,61 +47,34 @@ export default function MainWindow() {
           </Button>
         </div>
 
-        <div className="flex flex-col text-center text-xs text-fg-4 mb-12 2xl:mb-15">
-          <div className="flex">
-            <Lock className="h-4" />
-            <p>
-              Your data is encrypted and secure. We never sell or share your
-              information.
-            </p>
-          </div>
-
+        {/* What people worry about before signing up, said as facts they can check */}
+        <div className="mb-12 2xl:mb-15 flex flex-col items-center gap-1 text-center text-xs text-fg-4">
+          <p>No bank or card access: you add your subscriptions yourself.</p>
           <p>
-            Open source — verify yourself.{" "}
+            Open source, so you can see what it does.{" "}
             <a
               href="https://github.com/shimiio/pare-app"
               target="_blank"
-              className="text-fg/60 hover:text-fg duration-150"
+              rel="noopener"
+              className="text-fg-3 hover:text-fg duration-150"
             >
               GitHub ↗
             </a>
           </p>
         </div>
 
-        <div className="flex flex-col md:flex-row gap-3 md:gap-8 xl:gap-5 w-full md:w-auto">
-          <div className="p-4 xl:p-5 bg-surface/40 border border-fg/8 rounded-lg w-full md:w-48 xl:w-55 shadow-lg shadow-black/5">
-            <Bell className="opacity-65 xl:h-5 xl:w-5 h-4.5 w-4.5" />
-            <h3 className="text-xs text-fg-4 font-medium mt-4 xl:mt-5 mb-2">
-              Reminders
-            </h3>
-            <div className="text-sm">
-              <p>Email alerts before</p>
-              <p>renewals</p>
-            </div>
-          </div>
-
-          <div className="p-4 xl:p-5 bg-surface/40 border border-fg/8 rounded-lg w-full md:w-48 xl:w-55 shadow-lg shadow-black/5">
-            <Euro className="opacity-65 xl:h-5 xl:w-5 h-4.5 w-4.5" />
-            <h3 className="text-xs text-fg-4 font-medium mt-5 mb-2">
-              Multi-currency
-            </h3>
-            <p className="text-sm">Track in any currency</p>
-          </div>
-
-          <div className="p-4 xl:p-5 bg-surface/40 border border-fg/8 rounded-lg w-full md:w-48 xl:w-55 shadow-lg shadow-black/5">
-            <ChartNoAxesColumn className="opacity-65 xl:h-5 xl:w-5 h-4.5 w-4.5" />
-            <h3 className="text-xs text-fg-4 font-medium mt-5 mb-2">
-              Analytics
-            </h3>
-            <div className="text-sm">
-              <p>Monthly spending</p>
-              <p>charts</p>
-            </div>
-          </div>
-        </div>
+        <ul className="grid w-full gap-3 md:w-auto md:grid-cols-3 md:gap-4">
+          {FEATURES.map(({ icon: Icon, title, text }) => (
+            <li key={title} className={`${CARD} p-4 xl:p-5 md:w-52 xl:w-56`}>
+              <Icon className="h-4.5 w-4.5 xl:h-5 xl:w-5 text-fg-3" aria-hidden="true" />
+              <h3 className="mt-4 mb-1.5 text-xs font-medium text-fg-4">{title}</h3>
+              <p className="text-sm text-pretty">{text}</p>
+            </li>
+          ))}
+        </ul>
 
         {/* The logo is hard to read on its own, so the first visit explains it */}
-        <section className="mt-10 2xl:mt-12 flex items-center gap-5 w-full md:max-w-[38rem] p-5 bg-surface/60 border border-fg/8 rounded-2xl">
+        <section className={`${CARD} mt-10 2xl:mt-12 flex items-center gap-5 w-full md:max-w-[38rem] p-5`}>
           <Logo scale={6} className="hidden min-[400px]:block" />
           <div>
             <h2 className="font-pixel text-xl leading-none text-fg">why a pear?</h2>
