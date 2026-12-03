@@ -9,7 +9,7 @@ import { Row, Section } from "./parts";
 
 const PASSWORD_INPUT = `${INPUT} [&::-ms-reveal]:invert [&::-ms-reveal]:opacity-60`;
 
-export default function SecuritySection() {
+export default function SecuritySection({ isDemo }: { isDemo: boolean }) {
   const [isEditing, setIsEditing] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -44,7 +44,9 @@ export default function SecuritySection() {
 
   return (
     <Section title="Security">
-      {!isEditing ? (
+      {isDemo ? (
+        <Row title="Password" description="None in the demo: it opens from the start page" />
+      ) : !isEditing ? (
         <Row
           title="Password"
           description={changed ? <span className="text-pear">Password changed</span> : undefined}

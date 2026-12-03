@@ -7,6 +7,7 @@ import Button from "#components/ui/Button";
 import Logo from "#components/ui/Logo";
 import Credits from "#components/ui/Credits";
 import { CARD } from "../components/ui/surfaces";
+import { demoErrorMessage, useStartDemo } from "../hooks/useDemo";
 
 // What the app does, in the words the app itself uses on its pages
 const FEATURES = [
@@ -17,6 +18,7 @@ const FEATURES = [
 
 export default function MainWindow() {
   const [modal, setModal] = useState<"login" | "signup" | null>(null);
+  const demo = useStartDemo();
 
   return (
     <div className="flex flex-col items-center mx-auto justify-between gap-10 flex-1">
@@ -46,6 +48,21 @@ export default function MainWindow() {
             Sign up
           </Button>
         </div>
+
+        {/* For a look around without an account (a portfolio visitor, say): sample data of their own */}
+        <button
+          type="button"
+          disabled={demo.isPending}
+          onClick={() => demo.mutate()}
+          className="mb-4 2xl:mb-5 text-sm text-fg-3 underline decoration-fg/25 underline-offset-4 hover:text-fg hover:decoration-fg/60 duration-150 cursor-pointer disabled:cursor-wait disabled:opacity-60"
+        >
+          {demo.isPending ? "Setting up the demo…" : "Or try the demo, no sign-up"}
+        </button>
+        {demo.isError && (
+          <p role="alert" className="-mt-2 mb-4 text-xs text-danger">
+            {demoErrorMessage(demo.error)}
+          </p>
+        )}
 
         {/* What people worry about before signing up, said as facts they can check */}
         <div className="mb-12 2xl:mb-15 flex flex-col items-center gap-1 text-center text-xs text-fg-4">

@@ -65,7 +65,9 @@ export default function PreferencesSection({ user }: { user: User }) {
         title="Email reminders"
         description="An email 3 days before each payment"
         action={
-          user.isEmailVerified ? (
+          user.isDemo ? (
+            <span className="rounded-lg bg-fg/5 px-2.5 py-1 text-xs font-medium text-fg-3">Off in the demo</span>
+          ) : user.isEmailVerified ? (
             <span className="rounded-lg bg-pear/10 px-2.5 py-1 text-xs font-medium text-pear">On</span>
           ) : (
             <span className="rounded-lg bg-amber/10 px-2.5 py-1 text-xs font-medium text-amber">
@@ -74,7 +76,7 @@ export default function PreferencesSection({ user }: { user: User }) {
           )
         }
       >
-        {!user.isEmailVerified && <VerifyEmail email={user.email} />}
+        {!user.isEmailVerified && !user.isDemo && <VerifyEmail email={user.email} />}
       </Row>
     </Section>
   );

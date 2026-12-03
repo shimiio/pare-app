@@ -1,5 +1,6 @@
 import { Outlet, ScrollRestoration } from "react-router-dom";
 import BottomNav from "./BottomNav";
+import DemoBanner from "./DemoBanner";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
 
@@ -20,6 +21,7 @@ export default function AppLayout() {
         <Header />
         {/* No top padding: the header above is already as tall as a bar */}
         <main className="flex-1 md:px-6 md:pb-6">
+          <DemoBanner />
           <Outlet />
         </main>
       </div>
