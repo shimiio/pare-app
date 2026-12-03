@@ -6,6 +6,7 @@ using Pare.Application.User.Commands.RegisterUser;
 using Pare.Application.User.Commands.LoginUser;
 using Pare.Application.User.Commands.RefreshUser;
 using Pare.Application.User.Commands.LogoutUser;
+using Pare.Application.User.Commands.StartDemo;
 
 namespace Pare.API.Controllers;
 
@@ -36,6 +37,19 @@ public sealed class AuthController(IMediator mediator) : ControllerBase
         SetRefreshTokenCookie(result.RefreshToken!);
 
         return Ok(new { jwtToken = result.JwtToken });
+    }
+
+    // POST demo: a fresh demo account with sample data, signed in like after a registration.
+    // Its own, stricter per-IP limit: each call creates an account, so it is slowed per hour.
+    [HttpPost("demo")]
+    [EnableRateLimiting("demo")]
+    public async Task<IActionResult> StartDemoAsync()
+    {
+        var result = await _mediator.Send(new StartDemoCommand());
+
+        SetRefreshTokenCookie(result.RefreshToken!);
+
+        return Created("", new { jwtToken = result.JwtToken });
     }
 
     // POST logout

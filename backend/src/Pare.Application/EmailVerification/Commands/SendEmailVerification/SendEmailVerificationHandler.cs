@@ -18,6 +18,9 @@ public sealed class EmailVerificationHandler(IUserRepository userRepo, IEmailVer
     {
         var user = await _userRepo.GetByIdAsync(command.UserId, cancellationToken) ?? throw new NotFoundException("User not found");
 
+        // A demo account has no real inbox or password to change
+        if (user.IsDemo) throw new ForbiddenException("Not available in the demo");
+
         if (user.IsEmailVerified) // true or false
             throw new ConflictException("Email already verified");
 

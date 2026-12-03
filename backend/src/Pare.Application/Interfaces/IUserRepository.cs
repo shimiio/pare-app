@@ -7,4 +7,7 @@ public interface IUserRepository
     Task<Domain.Entities.User> CreateAsync(Domain.Entities.User user, CancellationToken ct);
     Task<Domain.Entities.User> UpdateAsync(Domain.Entities.User user, CancellationToken ct);
     Task<bool> DeleteByIdAsync(int id, CancellationToken ct);
+
+    // Demo accounts that have not expired yet
+    Task<int> CountLiveDemosAsync(CancellationToken ct);
 }

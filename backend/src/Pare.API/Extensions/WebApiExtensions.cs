@@ -112,6 +112,20 @@ public static class WebApiExtensions
                 )
             );
 
+            // Demo accounts: per IP, per hour. Trying the demo a few times is plenty for a person;
+            // StartDemoHandler also caps the number of live demos across all addresses.
+            options.AddPolicy("demo", httpContext =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    partitionKey: ClientIp(httpContext),
+                    factory: _ => new FixedWindowRateLimiterOptions
+                    {
+                        Window = TimeSpan.FromHours(1),
+                        PermitLimit = 5,
+                        QueueLimit = 0
+                    }
+                )
+            );
+
             // Refresh and logout: per browser session (the cookie), falling back to the IP without one.
             // A real browser refreshes a few times a minute at most (reloads, restored tabs).
             options.AddPolicy("session", httpContext =>

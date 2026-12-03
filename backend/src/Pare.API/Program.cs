@@ -101,6 +101,7 @@ using (var scope = app.Services.CreateScope())
     RecurringJob.AddOrUpdate<RenewalJob>("renewal-job", job => job.ExecuteAsync(CancellationToken.None), "5 22 * * *"); // 22 05 UTC = 00 05 Austria time
     RecurringJob.AddOrUpdate<ReminderJob>("reminder-job", job => job.ExecuteAsync(CancellationToken.None), "0 10 * * *"); // 10 00 UTC = 12 00 Austria time
     RecurringJob.AddOrUpdate<TokenCleanupJob>("token-cleanup-job", job => job.ExecuteAsync(CancellationToken.None), "5 22 * * *");
+    RecurringJob.AddOrUpdate<DemoCleanupJob>("demo-cleanup-job", job => job.ExecuteAsync(CancellationToken.None), "15 * * * *"); // hourly: a demo lives at most an hour past its 24
 }
 
 app.MapControllers();

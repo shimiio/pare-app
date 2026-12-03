@@ -29,6 +29,10 @@ public sealed class LoginUserHandler(
         var existing = await _repo.GetByEmailAsync(EmailNormalizer.Normalize(request.Email), ct)
             ?? throw new UnauthorizedException("Invalid email or password");
 
+        // A demo account has no password and is only entered through the demo button.
+        // Same answer as a wrong password: the response does not tell demo addresses apart.
+        if (existing.IsDemo) throw new UnauthorizedException("Invalid email or password");
+
         // Verify password
         bool verify = _hasher.Verify(request.Password, existing.PasswordHash);
         if (!verify) throw new UnauthorizedException("Invalid email or password");

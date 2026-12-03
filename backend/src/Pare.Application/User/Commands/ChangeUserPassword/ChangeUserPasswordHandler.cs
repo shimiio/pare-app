@@ -24,6 +24,9 @@ public sealed class ChangeUserPasswordHandler(
         // Get user data
         var existing = await _repo.GetByIdAsync(command.Id, ct) ?? throw new NotFoundException("User not found");
 
+        // A demo account has no real inbox or password to change
+        if (existing.IsDemo) throw new ForbiddenException("Not available in the demo");
+
         // Verify password
         bool verify = _hasher.Verify(command.Change.CurrentPassword, existing.PasswordHash);
         if (!verify) throw new UnauthorizedException("Invalid current password");
