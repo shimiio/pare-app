@@ -98,8 +98,11 @@ app.MapHangfireDashboard("/hangfire", dashboardOptions);
 using (var scope = app.Services.CreateScope())
 {
     // CancellationToken.None is a placeholder: Hangfire substitutes a token that is cancelled on shutdown
-    RecurringJob.AddOrUpdate<RenewalJob>("renewal-job", job => job.ExecuteAsync(CancellationToken.None), "5 22 * * *"); // 22 05 UTC = 00 05 Austria time
-    RecurringJob.AddOrUpdate<ReminderJob>("reminder-job", job => job.ExecuteAsync(CancellationToken.None), "0 10 * * *"); // 10 00 UTC = 12 00 Austria time
+    // Hourly: each user's day starts and their reminder hour comes at a different UTC hour, so
+    // these run every hour and act on the users for whom it is time (see the jobs themselves).
+    // Renewal at :05, so a payment day that ended at midnight is moved on in that first hour.
+    RecurringJob.AddOrUpdate<RenewalJob>("renewal-job", job => job.ExecuteAsync(CancellationToken.None), "5 * * * *");
+    RecurringJob.AddOrUpdate<ReminderJob>("reminder-job", job => job.ExecuteAsync(CancellationToken.None), "0 * * * *");
     RecurringJob.AddOrUpdate<TokenCleanupJob>("token-cleanup-job", job => job.ExecuteAsync(CancellationToken.None), "5 22 * * *");
     RecurringJob.AddOrUpdate<DemoCleanupJob>("demo-cleanup-job", job => job.ExecuteAsync(CancellationToken.None), "15 * * * *"); // hourly: a demo lives at most an hour past its 24
 }

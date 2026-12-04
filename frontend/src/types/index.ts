@@ -54,4 +54,9 @@ export interface User {
   // A visitor's demo account: sample data, deleted at demoExpiresAtUtc
   isDemo: boolean;
   demoExpiresAtUtc: string | null;
+  // IANA id ("Europe/Vienna"); null until the app has sent the browser's zone
+  timeZone: string | null;
+  // The reminder email: so many days before a payment, at this hour of the user's day
+  reminderDaysBefore: number;
+  reminderHour: number;
 }

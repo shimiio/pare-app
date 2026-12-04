@@ -67,14 +67,28 @@ public sealed class SubscriptionRepository(AppDbContext db) : ISubscriptionRepos
         return rowsDeleted > 0;
     }
 
-    public async Task<IEnumerable<Subscription>> GetActiveWithBillingDateAsync(DateOnly reminderDate, CancellationToken ct)
+    public async Task<List<Subscription>> GetReminderCandidatesAsync(DateOnly from, DateOnly to, CancellationToken ct)
     {
         return await _db.Subscriptions
+            .AsNoTracking()
             .Include(s => s.User)
             .Where(s => s.Status == Domain.Enums.Status.Active
-                    && s.NextBillingDate == reminderDate
+                    && s.NextBillingDate >= from
+                    && s.NextBillingDate <= to
+                    && (s.LastReminderForDate == null || s.LastReminderForDate != s.NextBillingDate)
                     && s.User.IsEmailVerified)
             .ToListAsync(ct);
+    }
+
+    public async Task MarkRemindedAsync(IEnumerable<int> ids, CancellationToken ct)
+    {
+        var idList = ids.ToList();
+
+        // One UPDATE, and it copies the date inside the database: the reminder is recorded
+        // for the payment date the row has, even if the user edited it a moment ago
+        await _db.Subscriptions
+            .Where(s => idList.Contains(s.Id))
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.LastReminderForDate, x => x.NextBillingDate), ct);
     }
 
     public async Task<int> CountByUserIdAsync(int userId, CancellationToken ct)

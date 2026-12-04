@@ -22,6 +22,19 @@ public sealed class Subscription
         }
     }
 
+    // Moves a payment whose day is over on to the next one. The payment day itself counts as
+    // "today" until the user's day ends, so a payment is never moved on the day it is due.
+    // Returns whether anything changed.
+    public bool RenewIfPast(DateOnly today)
+    {
+        if (NextBillingDate >= today) return false;
+
+        // The first payment from today on: a subscription the job missed for a few cycles
+        // (server down) catches up at once instead of one cycle per run
+        NextBillingDate = CalculateNextBillingDate(after: today.AddDays(-1));
+        return true;
+    }
+
     // The k-th payment from the anchor; k = 0 is the anchor itself
     private DateOnly? PaymentAt(DateOnly anchor, int k) => BillingCycle switch
     {
@@ -41,6 +54,11 @@ public sealed class Subscription
     public DateOnly NextBillingDate { get; set; }
     public DateOnly StartDate { get; set; }
     public string ServiceUrl { get; set; } = string.Empty;
+
+    // The payment date the last reminder email was about. A reminder goes out once per payment:
+    // a job run that retries, or a second run in the same hour, sees it and sends nothing again.
+    // A new payment date (renewed or edited) no longer matches, so its reminder can go out.
+    public DateOnly? LastReminderForDate { get; set; }
 
     public int UserId { get; set; }
     public User User { get; set; } = null!;

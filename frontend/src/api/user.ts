@@ -20,4 +20,10 @@ export const changeUserPassword = (
 export const updateUserCurrency = (currency: string) =>
   apiClient.patch("/user/update-currency", { currency });
 
+export const updateUserTimeZone = (timeZone: string) =>
+  apiClient.patch("/user/update-timezone", { timeZone });
+
+export const updateUserReminders = (daysBefore: number, hour: number) =>
+  apiClient.patch("/user/update-reminders", { daysBefore, hour });
+
 export const deleteUser = () => apiClient.delete("/user");
