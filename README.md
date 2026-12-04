@@ -15,6 +15,7 @@ A subscription manager I built to track what I'm actually spending on recurring 
 - Email reminders 3 days before a renewal
 - Dashboard: what you spend a month, the next payment, what comes after it, and the biggest costs
 - Analytics: where the money goes, the split by billing cycle, the next 30 days, and how much you've paid so far
+- A demo without signing up: a private account with sample data, deleted after 24 hours
 
 ---
 

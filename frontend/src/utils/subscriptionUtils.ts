@@ -13,9 +13,11 @@ export const sanitizePriceInput = (value: string): string | null => {
   return null;
 };
 
-// The first payment after today, counted from the start date. Counting every payment from
-// the start (not from the previous one) keeps the day: 31 Jan, 28 Feb, 31 Mar. Stepping
+// The first payment on or after today, counted from the start date. Counting every payment
+// from the start (not from the previous one) keeps the day: 31 Jan, 28 Feb, 31 Mar. Stepping
 // from the previous date would turn 31 Jan + 1 month into 3 March.
+// A payment due today is still the next one: the renewal job moves it on only once the day
+// is over, so saving the form on a payment day must not skip it to the next cycle.
 export const calculateNextBilling = (
   startDateStr: string,
   cycle: BillingCycleValue,
@@ -26,7 +28,7 @@ export const calculateNextBilling = (
   const today = utcDay(referenceDate);
   let k = 0;
   // 10000 weekly payments are about 190 years: a safety limit, not a real case
-  while (k < 10000 && nthPayment(startDateStr, cycle, k) <= today) k++;
+  while (k < 10000 && nthPayment(startDateStr, cycle, k) < today) k++;
   return new Date(nthPayment(startDateStr, cycle, k)).toISOString().slice(0, 10);
 };
 

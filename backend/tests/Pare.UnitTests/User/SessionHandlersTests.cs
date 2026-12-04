@@ -241,14 +241,84 @@ public sealed class SessionHandlersTests
     public async Task Logout_DeletesOnlyThePresentedSession()
     {
         // Arrange
-        var handler = new LogoutUserHandler(_refreshTokens.Object);
+        _refreshTokens.Setup(r => r.GetByHashAsync(TokenHasher.Hash("this-browser"), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Session("this-browser", DateTime.UtcNow.AddDays(1)));
+        var handler = new LogoutUserHandler(_refreshTokens.Object, _users.Object);
 
         // Act
         await handler.Handle(new LogoutUserCommand(new RefreshTokenDto { RefreshToken = "this-browser" }), default);
 
         // Assert
+        _refreshTokens.Verify(r => r.GetByHashAsync(TokenHasher.Hash("this-browser"), It.IsAny<CancellationToken>()), Times.Once);
         _refreshTokens.Verify(r => r.DeleteByHashAsync(TokenHasher.Hash("this-browser"), It.IsAny<CancellationToken>()), Times.Once);
         _refreshTokens.VerifyNoOtherCalls();
+        _users.Verify(u => u.DeleteByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Logout_FromDemo_DeletesTheDemoAccount()
+    {
+        // Arrange
+        _user.DemoExpiresAtUtc = DateTime.UtcNow.AddHours(5);
+        _refreshTokens.Setup(r => r.GetByHashAsync(TokenHasher.Hash("demo-browser"), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Session("demo-browser", DateTime.UtcNow.AddHours(5)));
+        var handler = new LogoutUserHandler(_refreshTokens.Object, _users.Object);
+
+        // Act
+        await handler.Handle(new LogoutUserCommand(new RefreshTokenDto { RefreshToken = "demo-browser" }), default);
+
+        // Assert: the account goes, and its session with it (cascade), so no separate token delete
+        _users.Verify(u => u.DeleteByIdAsync(_user.Id, It.IsAny<CancellationToken>()), Times.Once);
+        _refreshTokens.Verify(r => r.DeleteByHashAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Logout_WithUnknownToken_StillSucceeds()
+    {
+        // Arrange: no session found (expired, or revoked elsewhere)
+        var handler = new LogoutUserHandler(_refreshTokens.Object, _users.Object);
+
+        // Act
+        await handler.Handle(new LogoutUserCommand(new RefreshTokenDto { RefreshToken = "gone" }), default);
+
+        // Assert
+        _refreshTokens.Verify(r => r.DeleteByHashAsync(TokenHasher.Hash("gone"), It.IsAny<CancellationToken>()), Times.Once);
+        _users.Verify(u => u.DeleteByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    // Demo accounts
+
+    [Fact]
+    public async Task Login_IntoDemoAccount_IsRefused()
+    {
+        // Arrange
+        _user.DemoExpiresAtUtc = DateTime.UtcNow.AddHours(5);
+        var handler = new LoginUserHandler(_users.Object, _refreshTokens.Object, _hasher.Object, _jwt.Object);
+
+        // Act
+        var act = () => handler.Handle(
+            new LoginUserCommand(new LoginRequest { Email = _user.Email, Password = "anything" }), default);
+
+        // Assert: the same answer as a wrong password, and no password check on the empty hash
+        await act.Should().ThrowAsync<UnauthorizedException>().WithMessage("Invalid email or password");
+        _hasher.Verify(h => h.Verify(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        _refreshTokens.Verify(r => r.CreateAsync(It.IsAny<RefreshToken>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task ChangePassword_ForDemoAccount_IsForbidden()
+    {
+        // Arrange
+        _user.DemoExpiresAtUtc = DateTime.UtcNow.AddHours(5);
+        var handler = new ChangeUserPasswordHandler(_users.Object, _refreshTokens.Object, _hasher.Object, _transaction.Object);
+        var change = new ChangePasswordDto { CurrentPassword = "Current1", NewPassword = "NewPassword1" };
+
+        // Act
+        var act = () => handler.Handle(new ChangeUserPasswordCommand(_user.Id, change, "this-browser"), default);
+
+        // Assert
+        await act.Should().ThrowAsync<ForbiddenException>();
+        _users.Verify(u => u.UpdateAsync(It.IsAny<UserEntity>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     // Change password

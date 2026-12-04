@@ -101,7 +101,8 @@ public sealed class SubscriptionWriteDtoValidatorTests
     [Fact]
     public void Validate_WithPastNextBillingDate_ShouldHaveError()
     {
-        DateOnly pastDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
+        // Two days back: one day back can still be "today" somewhere west of UTC
+        DateOnly pastDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-2);
 
         // Arrange
         var dto = new SubscriptionWriteDto
@@ -114,5 +115,37 @@ public sealed class SubscriptionWriteDtoValidatorTests
 
         // Assert
         result.ShouldHaveValidationErrorFor(s => s.NextBillingDate);
+    }
+
+    [Fact]
+    public void Validate_WithDatesOneDayOffUtc_ShouldHaveNoDateErrors()
+    {
+        // Just after midnight in Vienna the user's today is tomorrow in UTC; in New York in
+        // the evening it is yesterday in UTC. Both are a valid "today" for the user.
+        DateOnly utcToday = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        var aheadOfUtc = new SubscriptionWriteDto { StartDate = utcToday.AddDays(1), NextBillingDate = utcToday.AddDays(1) };
+        var behindUtc = new SubscriptionWriteDto { StartDate = utcToday.AddDays(-1), NextBillingDate = utcToday.AddDays(-1) };
+
+        var ahead = _validator.TestValidate(aheadOfUtc);
+        var behind = _validator.TestValidate(behindUtc);
+
+        ahead.ShouldNotHaveValidationErrorFor(s => s.StartDate);
+        ahead.ShouldNotHaveValidationErrorFor(s => s.NextBillingDate);
+        behind.ShouldNotHaveValidationErrorFor(s => s.StartDate);
+        behind.ShouldNotHaveValidationErrorFor(s => s.NextBillingDate);
+    }
+
+    [Fact]
+    public void Validate_WithStartDateTwoDaysAhead_ShouldHaveError()
+    {
+        var dto = new SubscriptionWriteDto
+        {
+            StartDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(2),
+        };
+
+        var result = _validator.TestValidate(dto);
+
+        result.ShouldHaveValidationErrorFor(s => s.StartDate);
     }
 }

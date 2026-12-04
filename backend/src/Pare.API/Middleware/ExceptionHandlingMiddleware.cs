@@ -46,6 +46,11 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
             context.Response.StatusCode = 401;
             await context.Response.WriteAsJsonAsync(new { error = ex.Message });
         }
+        catch (ForbiddenException ex)
+        {
+            context.Response.StatusCode = 403;
+            await context.Response.WriteAsJsonAsync(new { error = ex.Message });
+        }
         catch (UnprocessableEntityException ex)
         {
             context.Response.StatusCode = 422;

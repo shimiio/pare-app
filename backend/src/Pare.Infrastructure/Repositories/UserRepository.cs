@@ -54,6 +54,12 @@ public sealed class UserRepository(AppDbContext db) : IUserRepository
         return true;
     }
 
+    public async Task<int> CountLiveDemosAsync(CancellationToken ct)
+    {
+        var now = DateTime.UtcNow;
+        return await _db.Users.CountAsync(u => u.DemoExpiresAtUtc > now, ct);
+    }
+
     // Translate the unique email index violation into a 409 (two requests raced past the email check)
     private async Task SaveChangesAsync(CancellationToken ct)
     {

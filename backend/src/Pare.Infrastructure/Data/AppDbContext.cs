@@ -22,6 +22,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         modelBuilder.Entity<User>(entity =>
         {
             entity.HasIndex(u => u.Email).IsUnique();
+            // Only demo accounts have the column set, so the index holds just them
+            // (the cleanup job and the live-demo count read it)
+            entity.HasIndex(u => u.DemoExpiresAtUtc).HasFilter("\"DemoExpiresAtUtc\" IS NOT NULL");
         });
 
         modelBuilder.Entity<Subscription>()

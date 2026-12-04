@@ -124,6 +124,7 @@ Pare underwent a structured penetration test conducted by its author prior to pr
 - HttpOnly, Secure cookies for refresh token delivery
 - IP-based rate limiting on authentication, token refresh, and authenticated API endpoints
 - Subscription limit enforced server-side (50 per user)
+- Demo accounts (`POST /api/auth/demo`, no sign-up): rate-limited to 5 an hour per IP and capped at 500 live at once; they cannot log in with a password, change email or password, or receive email (an unverified `.invalid` address); deleted on logout or after 24 hours
 - Emails normalized to lowercase and enforced unique at the database level
 - All database queries via EF Core (parameterized — no raw SQL)
 - Security headers: CSP, HSTS, X-Frame-Options, X-Content-Type-Options

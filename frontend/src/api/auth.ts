@@ -8,4 +8,7 @@ export const login = (email: string, password: string) =>
 
 export const logout = () => apiClient.post("/auth/logout");
 
+// A fresh demo account with sample data, signed in like after a sign-up
+export const startDemo = () => apiClient.post("/auth/demo");
+
 export { refreshSession, isSessionEnded } from "./client";

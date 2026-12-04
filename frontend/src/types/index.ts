@@ -51,4 +51,7 @@ export interface User {
   email: string;
   currency: string;
   isEmailVerified: boolean;
+  // A visitor's demo account: sample data, deleted at demoExpiresAtUtc
+  isDemo: boolean;
+  demoExpiresAtUtc: string | null;
 }

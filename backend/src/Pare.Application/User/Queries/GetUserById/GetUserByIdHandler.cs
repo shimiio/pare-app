@@ -20,7 +20,9 @@ public sealed class GetUserByIdHandler(IUserRepository repo)
             Name = user.Name,
             Email = user.Email,
             Currency = user.Currency,
-            IsEmailVerified = user.IsEmailVerified
+            IsEmailVerified = user.IsEmailVerified,
+            IsDemo = user.IsDemo,
+            DemoExpiresAtUtc = user.DemoExpiresAtUtc
         };
     }
 }

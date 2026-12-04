@@ -20,18 +20,24 @@ public sealed class SubscriptionWriteDtoValidator : AbstractValidator<Subscripti
             .NotEmpty().WithMessage("Currency is required")
             .Length(3).WithMessage("Currency must be a 3-letter code (e.g. EUR)");
 
+        // The dates come from the user's calendar, which can be a day ahead of or behind the
+        // UTC date (UTC-12 to UTC+14): in Vienna it is already tomorrow from 23:00 UTC. So
+        // "today" is allowed a day of slack each way, or a start date of today would be
+        // refused just after midnight in Europe.
         RuleFor(x => x.NextBillingDate)
-            .GreaterThanOrEqualTo(x => DateOnly.FromDateTime(DateTime.UtcNow))
+            .GreaterThanOrEqualTo(x => UtcToday().AddDays(-1))
             .WithMessage("Next billing date cannot be in the past")
             .GreaterThanOrEqualTo(x => x.StartDate)
             .WithMessage("Next billing date cannot be earlier than the start date");
 
         RuleFor(x => x.StartDate)
             .NotEmpty().WithMessage("Start date is required")
-            .LessThanOrEqualTo(x => DateOnly.FromDateTime(DateTime.UtcNow))
+            .LessThanOrEqualTo(x => UtcToday().AddDays(1))
             .WithMessage("Start date cannot be in the future");
 
         RuleFor(x => x.ServiceUrl)
             .MaximumLength(200).WithMessage("Service URL cannot exceed 200 characters");
     }
+
+    private static DateOnly UtcToday() => DateOnly.FromDateTime(DateTime.UtcNow);
 }

@@ -181,6 +181,9 @@ namespace Pare.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("DemoExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("text");
@@ -200,6 +203,9 @@ namespace Pare.Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DemoExpiresAtUtc")
+                        .HasFilter("\"DemoExpiresAtUtc\" IS NOT NULL");
 
                     b.HasIndex("Email")
                         .IsUnique();
