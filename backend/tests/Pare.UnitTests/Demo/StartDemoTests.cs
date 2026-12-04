@@ -49,6 +49,19 @@ public sealed class StartDemoTests
             "the dashboard should have a payment due within days");
     }
 
+    [Fact]
+    public void Seed_ShowsTheNewerKindsOfSubscription()
+    {
+        var today = new DateOnly(2026, 12, 3);
+        var subscriptions = DemoSeed.Create(today);
+
+        subscriptions.Should().Contain(s => s.IsInTrial(today) && s.NextBillingDate == s.TrialEndsOn, "a running free trial");
+        subscriptions.Should().Contain(s => s.EndsOn > today && s.Status == Status.Active, "one that will end");
+        subscriptions.Should().Contain(s => s.Price == 0, "a free plan");
+        subscriptions.Should().Contain(s => s.DateFlexDays > 0, "an approximate date");
+        subscriptions.Should().OnlyContain(s => s.EndsOn == null || s.NextBillingDate <= s.EndsOn);
+    }
+
     // The handler
 
     [Fact]
