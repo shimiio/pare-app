@@ -1,6 +1,7 @@
 import { Outlet, ScrollRestoration } from "react-router-dom";
 import BottomNav from "./BottomNav";
 import DemoBanner from "./DemoBanner";
+import { useSyncTimeZone } from "../../hooks/useSyncTimeZone";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
 
@@ -12,6 +13,8 @@ const BOTTOM_NAV_SPACE =
 // The window scrolls, not a box in the layout, so phone browsers can hide their toolbars
 // on the way down. The sidebar and header stay put with sticky instead.
 export default function AppLayout() {
+  useSyncTimeZone();
+
   return (
     <div className="flex flex-col md:flex-row min-h-dvh w-full text-fg pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       <Sidebar />

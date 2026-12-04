@@ -7,11 +7,13 @@ import {
 } from "../../types";
 import { formatCurrency } from "../../utils/formatUtils";
 import {
-  formatDaysUntil,
+  describeDue,
+  dueUrgencyDays,
   getDaysUtil,
   getUrgencyTextColor,
 } from "../../utils/dateUtils";
 import { getBillingCycleSpan } from "../../utils/subscriptionUtils";
+import { isInTrial } from "../../utils/analyticsUtils";
 import ServiceIcon from "./ServiceIcon";
 
 interface SubscriptionCardProps {
@@ -43,6 +45,11 @@ const shortDate = (iso: string) =>
 // has peeled; paused and cancelled ones are dimmed and say so instead.
 export default function SubscriptionCard({ subscription, onClick }: SubscriptionCardProps) {
   const isActive = subscription.status === Status.Active;
+  const inTrial = isActive && isInTrial(subscription);
+  const flex = subscription.dateFlexDays ?? 0;
+  // Stopped on its own at its end date, not cancelled by hand
+  const hasEnded =
+    subscription.status === Status.Cancelled && !!subscription.endsOn && getDaysUtil(subscription.endsOn) < 0;
   const days = getDaysUtil(subscription.nextBillingDate);
   const cycleName = BILLING_CYCLE_NAMES[subscription.billingCycle] ?? "Unknown";
   const perDay =
@@ -61,16 +68,26 @@ export default function SubscriptionCard({ subscription, onClick }: Subscription
         <div className="flex items-baseline justify-between gap-3">
           <span className="truncate text-sm 2xl:text-base text-fg">{subscription.name}</span>
           <span className="shrink-0 text-sm 2xl:text-base font-semibold tabular-nums text-fg">
-            {formatCurrency(subscription.price, subscription.currency)}
+            {subscription.price === 0 ? "Free" : formatCurrency(subscription.price, subscription.currency)}
           </span>
         </div>
 
         <div className="mt-0.5 flex items-baseline justify-between gap-3 text-xs text-fg-4">
           <span className="truncate">
-            {cycleName} ·{" "}
-            {isActive
-              ? shortDate(subscription.nextBillingDate)
-              : STATUS_NAMES[subscription.status as keyof typeof STATUS_NAMES]}
+            {inTrial ? (
+              // What matters during a trial is the day it starts costing
+              <span className="text-amber">Free until {shortDate(subscription.trialEndsOn!)}</span>
+            ) : (
+              <>
+                {cycleName} ·{" "}
+                {isActive
+                  ? `${flex > 0 ? "≈ " : ""}${shortDate(subscription.nextBillingDate)}`
+                  : hasEnded
+                    ? `Ended ${shortDate(subscription.endsOn!)}`
+                    : STATUS_NAMES[subscription.status as keyof typeof STATUS_NAMES]}
+                {isActive && subscription.endsOn && ` · last ${shortDate(subscription.endsOn)}`}
+              </>
+            )}
           </span>
           {perDay !== undefined && (
             <span className="shrink-0 tabular-nums">
@@ -86,8 +103,8 @@ export default function SubscriptionCard({ subscription, onClick }: Subscription
               progress={getBillingCycleSpan(subscription).progress}
               className="flex-1 max-w-64"
             />
-            <span className={`shrink-0 text-xs font-medium ${getUrgencyTextColor(days)}`}>
-              {formatDaysUntil(days)}
+            <span className={`shrink-0 text-xs font-medium ${getUrgencyTextColor(dueUrgencyDays(days, flex))}`}>
+              {describeDue(days, flex)}
             </span>
           </div>
         )}

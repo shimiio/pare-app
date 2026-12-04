@@ -55,6 +55,10 @@ public static class DependencyInjection
         services.AddScoped<RenewalJob>();
         services.AddScoped<ReminderJob>();
         services.AddScoped<TokenCleanupJob>();
+        services.AddScoped<DemoCleanupJob>();
+
+        // The clock the jobs read "now" from: the real one here, a fixed one in tests
+        services.AddSingleton(TimeProvider.System);
         services.AddScoped<IReminderService, ReminderService>();
 
         // JWT Auth

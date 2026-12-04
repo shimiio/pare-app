@@ -9,14 +9,14 @@ namespace Pare.Infrastructure.Services;
 // Sends through Resend in production. What the emails say lives in EmailTemplates.
 public sealed class EmailService(IConfiguration config, ILogger<EmailService> logger) : IEmailService
 {
-    public async Task SendReminderAsync(string toEmail, string toName, IEnumerable<Domain.Entities.Subscription> subscriptions, string unsubscribeToken)
+    public async Task SendReminderAsync(string toEmail, string toName, IEnumerable<Domain.Entities.Subscription> subscriptions, string unsubscribeToken, DateOnly today)
     {
         var appUrl = config["App:BaseUrl"] ?? "http://localhost:5000";
         var content = EmailTemplates.Reminder(
             toName,
             toEmail,
             [.. subscriptions],
-            today: DateOnly.FromDateTime(DateTime.UtcNow),
+            today,
             appUrl,
             unsubscribeUrl: $"{appUrl}/unsubscribe?token={Uri.EscapeDataString(unsubscribeToken)}");
 

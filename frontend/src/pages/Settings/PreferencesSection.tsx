@@ -2,13 +2,14 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import Button from "#components/ui/Button";
-import { FormErrors, Select } from "#components/ui/Form";
+import { Field, FormErrors, Select } from "#components/ui/Form";
 import { INPUT } from "../../components/ui/surfaces";
-import { updateUserCurrency } from "../../api/user";
+import { updateUserCurrency, updateUserReminders, updateUserTimeZone } from "../../api/user";
 import { sendVerificationEmail, verifyEmail } from "../../api/emailVerification";
 import type { User } from "../../types";
 import { getErrorMessages } from "../../utils/errorUtils";
 import { CURRENCIES } from "../../utils/formatUtils";
+import { deviceTimeZone, formatHour, formatTimeZone, timeZoneOptions } from "../../utils/timeZoneUtils";
 import { Row, Section } from "./parts";
 
 export default function PreferencesSection({ user }: { user: User }) {
@@ -61,9 +62,15 @@ export default function PreferencesSection({ user }: { user: User }) {
         {currencyErrors.length > 0 && <FormErrors errors={currencyErrors} />}
       </Row>
 
+      <TimeZoneRow user={user} />
+
       <Row
         title="Email reminders"
-        description="An email 3 days before each payment"
+        description={
+          user.isDemo
+            ? "An email before each payment"
+            : `An email ${daysText(user.reminderDaysBefore)} before each payment, at ${formatHour(user.reminderHour)}`
+        }
         action={
           user.isDemo ? (
             <span className="rounded-lg bg-fg/5 px-2.5 py-1 text-xs font-medium text-fg-3">Off in the demo</span>
@@ -77,8 +84,147 @@ export default function PreferencesSection({ user }: { user: User }) {
         }
       >
         {!user.isEmailVerified && !user.isDemo && <VerifyEmail email={user.email} />}
+        {user.isEmailVerified && <ReminderSchedule user={user} />}
       </Row>
     </Section>
+  );
+}
+
+const daysText = (days: number) => (days === 1 ? "1 day" : `${days} days`);
+
+// The zone the jobs use for this user: when a payment day ends and when the reminder hour comes.
+// It is filled in from the device on the first visit (useSyncTimeZone); here it can be changed.
+function TimeZoneRow({ user }: { user: User }) {
+  const [errors, setErrors] = useState<string[]>([]);
+  const queryClient = useQueryClient();
+  const device = deviceTimeZone();
+
+  const mutation = useMutation({
+    mutationFn: updateUserTimeZone,
+    // Returned, so the mutation stays pending until the user is read again: the control
+    // keeps the new value instead of flashing back to the old one in between
+    onSuccess: () => {
+      setErrors([]);
+      return queryClient.invalidateQueries({ queryKey: ["user"] });
+    },
+    onError: (error) => setErrors(getErrorMessages(error)),
+  });
+
+  // What is saved, or what is being saved. Read from the user, not copied into state, so it
+  // also shows the zone the app fills in on a first visit, and falls back by itself on an error.
+  const zone = mutation.isPending ? mutation.variables : (user.timeZone ?? "");
+
+  const save = (value: string) => {
+    if (value && value !== user.timeZone) mutation.mutate(value);
+  };
+
+  return (
+    <Row
+      title="Time zone"
+      description={
+        // Travelling, or a new device: offer the device's zone instead of making them search for it
+        user.timeZone && user.timeZone !== device ? (
+          <button
+            type="button"
+            onClick={() => save(device)}
+            className="text-left text-pear hover:text-pear-light duration-150 cursor-pointer"
+          >
+            Use this device's: {formatTimeZone(device)}
+          </button>
+        ) : (
+          "Payment days and reminders follow it"
+        )
+      }
+      action={
+        <div className="flex items-center gap-2">
+          {mutation.isSuccess && <Check size={16} className="text-pear" aria-label="Saved" />}
+          <Select
+            aria-label="Time zone"
+            className="w-44 sm:w-56 py-2"
+            value={zone}
+            disabled={mutation.isPending}
+            onChange={(e) => save(e.target.value)}
+          >
+            {!zone && <option value="">Not set</option>}
+            {timeZoneOptions(user.timeZone).map((z) => (
+              <option key={z} value={z}>
+                {formatTimeZone(z)}
+              </option>
+            ))}
+          </Select>
+        </div>
+      }
+    >
+      {errors.length > 0 && <FormErrors errors={errors} />}
+    </Row>
+  );
+}
+
+const DAY_CHOICES = [1, 2, 3, 5, 7, 14];
+const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
+
+// How many days ahead, and at what hour of the user's day, the reminder comes
+function ReminderSchedule({ user }: { user: User }) {
+  const [errors, setErrors] = useState<string[]>([]);
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation({
+    mutationFn: (next: { days: number; hour: number }) => updateUserReminders(next.days, next.hour),
+    // Returned, so the mutation stays pending until the user is read again: the control
+    // keeps the new value instead of flashing back to the old one in between
+    onSuccess: () => {
+      setErrors([]);
+      return queryClient.invalidateQueries({ queryKey: ["user"] });
+    },
+    onError: (error) => setErrors(getErrorMessages(error)),
+  });
+
+  // What is saved, or what is being saved; after a failed save it is the saved one again,
+  // so the controls never show a schedule that was not stored
+  const { days, hour } = mutation.isPending
+    ? mutation.variables
+    : { days: user.reminderDaysBefore, hour: user.reminderHour };
+
+  const save = (next: { days: number; hour: number }) => mutation.mutate(next);
+
+  // The saved value stays a choice even if it is not one of the usual ones
+  const dayChoices = DAY_CHOICES.includes(days) ? DAY_CHOICES : [...DAY_CHOICES, days].sort((a, b) => a - b);
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-end gap-3">
+        <Field label="Days before">
+          <Select
+            className="w-32 py-2"
+            value={days}
+            disabled={mutation.isPending}
+            onChange={(e) => save({ days: Number(e.target.value), hour })}
+          >
+            {dayChoices.map((d) => (
+              <option key={d} value={d}>
+                {daysText(d)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="At">
+          <Select
+            className="w-28 py-2"
+            value={hour}
+            disabled={mutation.isPending}
+            onChange={(e) => save({ days, hour: Number(e.target.value) })}
+          >
+            {HOURS.map((h) => (
+              <option key={h} value={h}>
+                {formatHour(h)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        {mutation.isSuccess && <Check size={16} className="mb-3 text-pear" aria-label="Saved" />}
+      </div>
+      <FormErrors errors={errors} />
+    </div>
   );
 }
 

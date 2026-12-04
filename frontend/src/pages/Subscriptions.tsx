@@ -95,29 +95,38 @@ export default function Subscriptions() {
       ) : (
         <div className={`${pageWidth("/subscriptions")} mx-auto px-4 py-6 md:py-8 flex flex-col gap-6`}>
           <div className="flex items-center justify-between gap-3">
-            <div
-              role="tablist"
-              aria-label="Subscription status"
-              className={`${GLASS} inline-flex min-w-0 p-1 gap-1 rounded-xl`}
-            >
-              {tabs.map((t) => {
-                const selected = t.status === tab;
-                return (
-                  <button
-                    key={t.status}
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => setTab(t.status)}
-                    className={`px-3 py-1.5 rounded-lg text-sm transition-colors duration-150 cursor-pointer ${selected ? "bg-fg/8 text-fg" : "text-fg-3 hover:text-fg"}`}
-                  >
-                    {t.label}
-                    <span className="ml-1.5 text-xs tabular-nums text-fg-4">
-                      {byStatus(t.status).length}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            {tabs.length === 1 ? (
+              // Only active ones: a single tab would look clickable and do nothing, so it is
+              // plain text until a paused or cancelled subscription gives something to switch to
+              <h2 className="px-1 text-sm text-fg">
+                {tabs[0].label}
+                <span className="ml-1.5 text-xs tabular-nums text-fg-4">{active.length}</span>
+              </h2>
+            ) : (
+              <div
+                role="tablist"
+                aria-label="Subscription status"
+                className={`${GLASS} inline-flex min-w-0 p-1 gap-1 rounded-xl`}
+              >
+                {tabs.map((t) => {
+                  const selected = t.status === tab;
+                  return (
+                    <button
+                      key={t.status}
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setTab(t.status)}
+                      className={`px-3 py-1.5 rounded-lg text-sm transition-colors duration-150 cursor-pointer ${selected ? "bg-fg/8 text-fg" : "text-fg-3 hover:text-fg"}`}
+                    >
+                      {t.label}
+                      <span className="ml-1.5 text-xs tabular-nums text-fg-4">
+                        {byStatus(t.status).length}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <Button onClick={() => setModal("create")} variant="primary" size="sm">
               <Plus size={12} strokeWidth={2} />

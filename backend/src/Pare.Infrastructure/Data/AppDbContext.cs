@@ -25,6 +25,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             // Only demo accounts have the column set, so the index holds just them
             // (the cleanup job and the live-demo count read it)
             entity.HasIndex(u => u.DemoExpiresAtUtc).HasFilter("\"DemoExpiresAtUtc\" IS NOT NULL");
+            // IANA ids are short ("America/Argentina/ComodRivadavia" is about the longest)
+            entity.Property(u => u.TimeZone).HasMaxLength(64);
         });
 
         modelBuilder.Entity<Subscription>()

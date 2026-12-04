@@ -5,33 +5,37 @@ using Pare.Infrastructure.Data;
 
 namespace Pare.Infrastructure.Jobs;
 
-public sealed class RenewalJob(AppDbContext db, ILogger<RenewalJob> logger)
+// Runs every hour. A payment day ends at midnight in the user's own time zone, which is a
+// different UTC hour for everyone, so each run moves on the payments whose day is over
+// where their user lives. Moving a date twice is impossible (it is no longer in the past),
+// so running hourly, or again after a failure, is safe.
+public sealed class RenewalJob(AppDbContext db, TimeProvider time, ILogger<RenewalJob> logger)
 {
     public async Task ExecuteAsync(CancellationToken ct)
     {
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var utcNow = time.GetUtcNow();
+        var utcToday = DateOnly.FromDateTime(utcNow.UtcDateTime);
 
-        var subscriptions = await db.Subscriptions
-            .Where(s => s.Status == Status.Active && s.NextBillingDate <= today)
+        // No one's date is more than a day ahead of UTC (UTC+14 at most), so a payment whose
+        // day is over anywhere is at most today in UTC. The rest is decided per user below.
+        var candidates = await db.Subscriptions
+            .Include(s => s.User)
+            .Where(s => s.Status == Status.Active && s.NextBillingDate <= utcToday)
             .ToListAsync(ct);
 
-        if (subscriptions.Count == 0)
+        var renewed = 0;
+        foreach (var subscription in candidates)
         {
-            logger.LogInformation("RenewalJob: no subscriptions to renew");
-            return;
-        }
+            var userToday = DateOnly.FromDateTime(subscription.User.LocalNow(utcNow));
+            if (!subscription.RenewIfPast(userToday)) continue;
 
-        foreach (var subscription in subscriptions)
-        {
-            // The first payment after today, so a subscription the job missed for a few
-            // cycles (server down) catches up at once instead of one cycle per run
-            subscription.NextBillingDate = subscription.CalculateNextBillingDate(after: today);
-
+            renewed++;
             logger.LogInformation(
                 "RenewalJob: renewed subscription {Id} for user {UserId}, next billing {Date}",
                 subscription.Id, subscription.UserId, subscription.NextBillingDate);
         }
 
-        await db.SaveChangesAsync(ct);
+        if (renewed > 0) await db.SaveChangesAsync(ct);
+        logger.LogInformation("RenewalJob: renewed {Count} subscriptions", renewed);
     }
 }

@@ -4,6 +4,7 @@ import {
   allocateCells,
   countPaymentsSince,
   getUpcomingPayments,
+  isInTrial,
   nthPayment,
 } from "./analyticsUtils";
 
@@ -91,5 +92,33 @@ describe("allocateCells", () => {
   it("should give nothing to zero values and handle an empty total", () => {
     expect(allocateCells([3, 0, 1], 4)).toEqual([3, 0, 1]);
     expect(allocateCells([0, 0], 10)).toEqual([0, 0]);
+  });
+});
+
+describe("free trials and end dates", () => {
+  it("counts payments from the end of the trial", () => {
+    // Trial 3–17 Dec, then monthly on the 17th
+    const trial = sub({ startDate: "2026-12-03", trialEndsOn: "2026-12-17", nextBillingDate: "2026-12-17" });
+    expect(countPaymentsSince(trial, at("2026-12-10"))).toBe(0);
+    expect(countPaymentsSince(trial, at("2026-12-17"))).toBe(1);
+    expect(countPaymentsSince(trial, at("2027-01-20"))).toBe(2);
+  });
+
+  it("counts no payments after the end date", () => {
+    // Three payments: 5 Oct, 5 Nov, 5 Dec
+    const ending = sub({ startDate: "2026-10-05", endsOn: "2026-12-05" });
+    expect(countPaymentsSince(ending, at("2027-03-01"))).toBe(3);
+  });
+
+  it("lists no upcoming payments after the end date", () => {
+    const weekly = sub({ billingCycle: BillingCycle.Weekly, nextBillingDate: "2026-12-05", endsOn: "2026-12-12" });
+    const days = getUpcomingPayments([weekly], 30, at("2026-12-04")).map((p) => iso(p.day));
+    expect(days).toEqual(["2026-12-05", "2026-12-12"]);
+  });
+
+  it("knows when a trial is still running", () => {
+    expect(isInTrial({ trialEndsOn: "2026-12-17" }, at("2026-12-16"))).toBe(true);
+    expect(isInTrial({ trialEndsOn: "2026-12-17" }, at("2026-12-17"))).toBe(false);
+    expect(isInTrial({ trialEndsOn: null }, at("2026-12-16"))).toBe(false);
   });
 });

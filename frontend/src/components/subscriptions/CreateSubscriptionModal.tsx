@@ -30,7 +30,7 @@ export default function CreateSubscriptionModal({ onClose }: Props) {
   });
 
   return (
-    <Modal title="New subscription" onClose={handleClose} isClosing={isClosing} className="md:max-w-md">
+    <Modal title="New subscription" onClose={handleClose} isClosing={isClosing} className="md:max-w-md lg:max-w-3xl">
       <SubscriptionForm
         errors={errors}
         onSubmit={(data) => mutation.mutate(data)}

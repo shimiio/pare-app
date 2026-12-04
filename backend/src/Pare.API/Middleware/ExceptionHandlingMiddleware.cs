@@ -78,9 +78,9 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Unhandled exception | IP: {Ip} | Path: {Path}",
-                context.Connection.RemoteIpAddress?.ToString(),
-                context.Request.Path);
+            // No IP here: a crash is a bug to fix, not someone to trace. IPs are logged only on
+            // security events (failed sign-ins, rate limits), where they are the evidence.
+            logger.LogError(ex, "Unhandled exception | Path: {Path}", context.Request.Path);
 
             context.Response.StatusCode = 500;
             await context.Response.WriteAsJsonAsync(new { error = "Internal server error" });

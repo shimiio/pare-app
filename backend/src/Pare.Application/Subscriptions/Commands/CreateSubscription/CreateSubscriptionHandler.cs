@@ -30,6 +30,9 @@ public sealed class CreateSubscriptionHandler(ISubscriptionRepository repo)
             NextBillingDate = command.CreateDto.NextBillingDate,
             StartDate = command.CreateDto.StartDate,
             ServiceUrl = command.CreateDto.ServiceUrl,
+            TrialEndsOn = command.CreateDto.TrialEndsOn,
+            EndsOn = command.CreateDto.EndsOn,
+            DateFlexDays = command.CreateDto.DateFlexDays,
         };
 
         var created = await _repo.CreateAsync(subscription, ct);

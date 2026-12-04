@@ -19,7 +19,9 @@ builder.Host.UseSerilog((ctx, config) =>
     config
         .ReadFrom.Configuration(ctx.Configuration)
         .WriteTo.Console()
-        .WriteTo.File("logs/app.log", rollingInterval: RollingInterval.Day)
+        // Two weeks of files, then the oldest goes: the logs hold IP addresses of failed
+        // sign-ins and rate-limited requests, which should not be kept longer than useful
+        .WriteTo.File("logs/app.log", rollingInterval: RollingInterval.Day, retainedFileCountLimit: 14)
         .WriteTo.Seq(ctx.Configuration["Seq:ServerUrl"]!);
 });
 
@@ -98,8 +100,11 @@ app.MapHangfireDashboard("/hangfire", dashboardOptions);
 using (var scope = app.Services.CreateScope())
 {
     // CancellationToken.None is a placeholder: Hangfire substitutes a token that is cancelled on shutdown
-    RecurringJob.AddOrUpdate<RenewalJob>("renewal-job", job => job.ExecuteAsync(CancellationToken.None), "5 22 * * *"); // 22 05 UTC = 00 05 Austria time
-    RecurringJob.AddOrUpdate<ReminderJob>("reminder-job", job => job.ExecuteAsync(CancellationToken.None), "0 10 * * *"); // 10 00 UTC = 12 00 Austria time
+    // Hourly: each user's day starts and their reminder hour comes at a different UTC hour, so
+    // these run every hour and act on the users for whom it is time (see the jobs themselves).
+    // Renewal at :05, so a payment day that ended at midnight is moved on in that first hour.
+    RecurringJob.AddOrUpdate<RenewalJob>("renewal-job", job => job.ExecuteAsync(CancellationToken.None), "5 * * * *");
+    RecurringJob.AddOrUpdate<ReminderJob>("reminder-job", job => job.ExecuteAsync(CancellationToken.None), "0 * * * *");
     RecurringJob.AddOrUpdate<TokenCleanupJob>("token-cleanup-job", job => job.ExecuteAsync(CancellationToken.None), "5 22 * * *");
     RecurringJob.AddOrUpdate<DemoCleanupJob>("demo-cleanup-job", job => job.ExecuteAsync(CancellationToken.None), "15 * * * *"); // hourly: a demo lives at most an hour past its 24
 }
