@@ -130,10 +130,12 @@ export default function Analytics() {
   return (
     <div className={`${pageWidth("/analytics")} mx-auto px-4 py-6 md:py-8 flex flex-col gap-6 md:gap-8`}>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        {/* Not the monthly total: only the payments still ahead, from today. What was paid
+            earlier this month is not in it, and a yearly one counts only in its month. */}
         <Stat
-          label="Next 30 days"
+          label="Still to pay, 30 days"
           value={formatCurrency(upcomingTotal, currency)}
-          note={`${upcoming.length} ${upcoming.length === 1 ? "payment" : "payments"} coming`}
+          note={`${upcoming.length} ${upcoming.length === 1 ? "payment" : "payments"} from today on`}
         />
         <Stat
           label="Paid so far"
@@ -156,7 +158,7 @@ export default function Analytics() {
           <CycleSplit shares={cycles} currency={currency} />
         </Section>
 
-        <Section title="Next 30 days" className="lg:col-span-3">
+        <Section title="Next 30 days" note="Payments from today on, not ones already made" className="lg:col-span-3">
           <NextDays
             payments={upcoming}
             days={WINDOW_DAYS}
