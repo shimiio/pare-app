@@ -19,7 +19,9 @@ builder.Host.UseSerilog((ctx, config) =>
     config
         .ReadFrom.Configuration(ctx.Configuration)
         .WriteTo.Console()
-        .WriteTo.File("logs/app.log", rollingInterval: RollingInterval.Day)
+        // Two weeks of files, then the oldest goes: the logs hold IP addresses of failed
+        // sign-ins and rate-limited requests, which should not be kept longer than useful
+        .WriteTo.File("logs/app.log", rollingInterval: RollingInterval.Day, retainedFileCountLimit: 14)
         .WriteTo.Seq(ctx.Configuration["Seq:ServerUrl"]!);
 });
 

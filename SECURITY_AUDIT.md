@@ -131,7 +131,7 @@ Pare underwent a structured penetration test conducted by its author prior to pr
 - Server version header suppressed
 - Swagger UI served only in the Development environment (enforced in code, not only by proxy routing)
 - Hangfire dashboard not publicly routed — reachable only through an SSH tunnel, protected with Basic Auth
-- Structured security logging (failed logins, rate limit events) with IP context
+- Structured security logging (failed logins, rate limit events) with IP context; IPs only on those security events, and log files kept for 14 days
 - Currency API proxied through backend — key never exposed to client
 - Firewall configured to expose only ports 2222, 80, and 443. Internal service ports (API, Seq) are published on `127.0.0.1` only, because Docker-published ports bypass ufw
 - Access to SSH can only be accessed with an SSH key. Login to the SSH via password is disabled
