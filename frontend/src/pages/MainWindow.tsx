@@ -22,7 +22,10 @@ export default function MainWindow() {
 
   return (
     <div className="flex flex-col items-center mx-auto justify-between gap-10 flex-1">
-      <div className="flex flex-col items-center w-full max-w-sm md:max-w-none md:w-auto px-4 md:px-0 mt-16 md:mt-27 2xl:mt-37">
+      {/* The top gap follows the window's height, not its width: a wide laptop can be short.
+          The rest of the page is about 880px tall, so the gap takes what is left above 56rem
+          (896px), between 40px and 148px: on a 1080p screen the page fits with no scroll. */}
+      <div className="flex flex-col items-center w-full max-w-sm md:max-w-none md:w-auto px-4 md:px-0 mt-16 md:mt-[clamp(2.5rem,100vh-56rem,9.25rem)]">
         <Brand size="lg" className="mb-13" />
 
         <div className="text-2xl min-[360px]:text-3xl font-bold mb-5.5 text-center">
