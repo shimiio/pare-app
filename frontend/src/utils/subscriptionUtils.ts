@@ -18,14 +18,16 @@ export const sanitizePriceInput = (value: string): string | null => {
 // from the previous date would turn 31 Jan + 1 month into 3 March.
 // A payment due today is still the next one: the renewal job moves it on only once the day
 // is over, so saving the form on a payment day must not skip it to the next cycle.
+// flexDays: an approximate date stays that many days after it too (its window is still open).
 export const calculateNextBilling = (
   startDateStr: string,
   cycle: BillingCycleValue,
   referenceDate: Date = new Date(),
+  flexDays = 0,
 ): string => {
   if (!startDateStr) return "";
 
-  const today = utcDay(referenceDate);
+  const today = utcDay(referenceDate) - flexDays * 24 * 60 * 60 * 1000;
   let k = 0;
   // 10000 weekly payments are about 190 years: a safety limit, not a real case
   while (k < 10000 && nthPayment(startDateStr, cycle, k) < today) k++;

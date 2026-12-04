@@ -110,6 +110,9 @@ namespace Pare.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("DateFlexDays")
+                        .HasColumnType("integer");
+
                     b.Property<DateOnly?>("EndsOn")
                         .HasColumnType("date");
 

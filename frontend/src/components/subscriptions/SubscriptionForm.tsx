@@ -15,7 +15,7 @@ import {
   sanitizePriceInput,
   todayIso,
 } from "../../utils/subscriptionUtils";
-import { formatDaysUntil, getDaysUtil } from "../../utils/dateUtils";
+import { describeDue, getDaysUtil } from "../../utils/dateUtils";
 import { CURRENCIES, getDomain } from "../../utils/formatUtils";
 import { Choice, Field, FormErrors, Select } from "../ui/Form";
 import { INPUT, MODAL_BODY, MODAL_FOOTER } from "../ui/surfaces";
@@ -34,6 +34,10 @@ const STATUSES = [
 ];
 
 type EndMode = "never" | "after" | "date";
+
+// How exact the payment day is: most services charge on the day, some a few days either side
+const FLEX_CHOICES = [0, 1, 2, 3, 7];
+const flexLabel = (days: number) => (days === 0 ? "Exact" : `± ${days}`);
 
 const ENDS = [
   { value: "never" as EndMode, label: "Never" },
@@ -90,6 +94,7 @@ export default function SubscriptionForm({ initial, errors, onSubmit, actions }:
   const [endMode, setEndMode] = useState<EndMode>(initial?.endsOn ? "date" : "never");
   const [endAfter, setEndAfter] = useState("1");
   const [endDate, setEndDate] = useState(initial?.endsOn?.slice(0, 10) ?? "");
+  const [flex, setFlex] = useState(initial?.dateFlexDays ?? 0);
 
   // Ask for the icon only once typing stops, not for every letter of the address
   useEffect(() => {
@@ -111,7 +116,9 @@ export default function SubscriptionForm({ initial, errors, onSubmit, actions }:
   // Payments are counted from the end of the trial when there is one, else from the start
   const anchor = hasTrial ? trialEnd : startDate;
   const endsOn = !datesOk || endMode === "never" ? null : endMode === "after" ? nthPaymentIso(anchor, cycle, payments) : endDate;
-  const upcoming = datesOk ? calculateNextBilling(anchor, cycle) : "";
+  // With an approximate date, a payment a day or two back is still the one awaited (the job
+  // keeps it until its window is over), so saving the form must not skip it either
+  const upcoming = datesOk ? calculateNextBilling(anchor, cycle, undefined, flex) : "";
   // Past its end there is no next payment: it is saved as stopped, on its last payment
   const ended = !!upcoming && endsOn !== null && upcoming > endsOn;
   const nextBilling = ended ? lastPaymentOnOrBefore(anchor, cycle, endsOn!) : upcoming;
@@ -141,6 +148,7 @@ export default function SubscriptionForm({ initial, errors, onSubmit, actions }:
       serviceUrl,
       trialEndsOn: hasTrial ? trialEnd : null,
       endsOn,
+      dateFlexDays: flex,
     });
   };
 
@@ -247,6 +255,16 @@ export default function SubscriptionForm({ initial, errors, onSubmit, actions }:
           </Field>
         )}
 
+        <Choice
+          label="Charge day"
+          value={flex}
+          // A saved value that is not one of the usual ones stays a choice
+          options={(FLEX_CHOICES.includes(flex) ? FLEX_CHOICES : [...FLEX_CHOICES, flex].sort((a, b) => a - b)).map(
+            (days) => ({ value: days, label: flexLabel(days) }),
+          )}
+          onChange={setFlex}
+        />
+
         <Choice label="Ends" value={endMode} options={ENDS} onChange={setEndMode} />
         {endMode === "after" && (
           <Field
@@ -280,9 +298,10 @@ export default function SubscriptionForm({ initial, errors, onSubmit, actions }:
           <div className="min-w-0">
             <p className="text-xs text-fg-3">
               {ended ? "Ended, last payment" : isFirstAfterTrial ? "First payment, after the free trial" : "Next payment"}
+              {!ended && flex > 0 && `, give or take ${flex} ${flex === 1 ? "day" : "days"}`}
             </p>
             <p className="text-sm text-fg">
-              {nextBilling ? longDate(nextBilling) : isValidDate ? "Pick the dates" : "Pick a start date"}
+              {nextBilling ? `${flex > 0 && !ended ? "≈ " : ""}${longDate(nextBilling)}` : isValidDate ? "Pick the dates" : "Pick a start date"}
             </p>
           </div>
           {ended && (
@@ -292,7 +311,7 @@ export default function SubscriptionForm({ initial, errors, onSubmit, actions }:
           )}
           {daysToNext !== null && (
             <span className="shrink-0 whitespace-nowrap rounded-lg bg-pear/10 px-2 py-1 text-xs font-medium text-pear">
-              {formatDaysUntil(daysToNext)}
+              {describeDue(daysToNext, flex)}
             </span>
           )}
         </div>

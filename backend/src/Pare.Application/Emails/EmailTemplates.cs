@@ -56,15 +56,25 @@ public static class EmailTemplates
         string appUrl,
         string unsubscribeUrl)
     {
+        // An approximate date can come a few days early: count from the earliest it can be
+        subscriptions = [.. subscriptions.OrderBy(s => s.NextBillingDate)];
         var date = subscriptions[0].NextBillingDate;
-        var days = date.DayNumber - today.DayNumber;
-        var when = days switch { 0 => "Today", 1 => "Tomorrow", _ => $"In {days} days" };
+        var earliest = subscriptions.Min(s => s.NextBillingDate.AddDays(-s.DateFlexDays));
+        var days = earliest.DayNumber - today.DayNumber;
+        var when = days switch { <= 0 => "Today", 1 => "Tomorrow", _ => $"In {days} days" };
         var dateLong = date.ToString("dddd, d MMMM", English);
         var dateShort = date.ToString("d MMM", English);
 
         var single = subscriptions.Count == 1;
         var what = single ? subscriptions[0].Name : $"{subscriptions.Count} subscriptions";
         var verb = single ? "renews" : "renew";
+
+        // "on 15 Dec", or "around 15 Dec" when the day moves on the service's side
+        var approximate = subscriptions.Any(s => s.DateFlexDays > 0);
+        var oneDay = subscriptions.All(s => s.NextBillingDate == date);
+        var on = approximate ? "around" : "on";
+        static string WhenShort(Subscription s) =>
+            (s.DateFlexDays > 0 ? "around " : "on ") + s.NextBillingDate.ToString("d MMM", English);
 
         // The payment that ends a free trial is the first one: the moment to cancel if it was
         // only a try. A single trial gets its own headline; in a list, its line says so.
@@ -74,16 +84,24 @@ public static class EmailTemplates
             what = $"The free trial of {subscriptions[0].Name}";
             verb = "ends";
         }
-        static string Detail(Subscription s) =>
-            EndsTrial(s) ? $"{CycleName(s.BillingCycle)}, first payment after the free trial" : CycleName(s.BillingCycle);
+        // Several payments on different days: the headline gives no date, each line has its own
+        var datePerLine = !single && !oneDay;
+        string Detail(Subscription s)
+        {
+            var detail = EndsTrial(s) ? $"{CycleName(s.BillingCycle)}, first payment after the free trial" : CycleName(s.BillingCycle);
+            if (s.DateFlexDays > 0) detail += $", give or take {s.DateFlexDays} {(s.DateFlexDays == 1 ? "day" : "days")}";
+            return datePerLine ? $"{detail}, {WhenShort(s)}" : detail;
+        }
+        var headlineDate = datePerLine ? "soon" : $"{on} {dateLong}";
+        var subjectDate = datePerLine ? "soon" : $"{on} {dateShort}";
 
         // A total only means something when everything is in one currency
         var currencies = subscriptions.Select(s => s.Currency).Distinct().ToList();
         var total = currencies.Count == 1 ? Money(subscriptions.Sum(s => s.Price), currencies[0]) : null;
 
         var subject = total is null
-            ? $"{what} {verb} on {dateShort}"
-            : $"{what} {verb} on {dateShort}: {total}";
+            ? $"{what} {verb} {subjectDate}"
+            : $"{what} {verb} {subjectDate}: {total}";
 
         var rows = string.Concat(subscriptions.Select(s => $"""
             <tr>
@@ -106,7 +124,7 @@ public static class EmailTemplates
 
         var body = $"""
             <span style="display:inline-block;padding:4px 10px;border-radius:8px;background-color:#2e2516;font-size:12px;font-weight:600;color:{Amber};">{when}</span>
-            <h1 style="margin:14px 0 6px 0;font-size:22px;line-height:1.3;font-weight:700;color:{Fg};">{E(what)} {verb} on {dateLong}</h1>
+            <h1 style="margin:14px 0 6px 0;font-size:22px;line-height:1.3;font-weight:700;color:{Fg};">{E(what)} {verb} {headlineDate}</h1>
             <p style="margin:0 0 20px 0;font-size:14px;line-height:1.6;color:{Fg3};">Hi {E(toName)}, a heads-up before the money goes.</p>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 {rows}
@@ -123,10 +141,12 @@ public static class EmailTemplates
             <a href="{unsubscribeUrl}" style="color:{Fg4};text-decoration:underline;">Turn reminders off</a>
             """;
 
-        var preheader = total is null ? $"{when}, {dateLong}." : $"{total} on {dateLong}.";
+        var preheader = datePerLine
+            ? (total is null ? $"{when}: {what}." : $"{total} in the coming days.")
+            : (total is null ? $"{when}, {dateLong}." : $"{total} {on} {dateLong}.");
 
         var text = $"""
-            {when}: {what} {verb} on {dateLong}
+            {when}: {what} {verb} {headlineDate}
 
             Hi {toName}, a heads-up before the money goes.
 

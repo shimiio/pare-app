@@ -17,6 +17,19 @@ const relativeDays = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 export const formatDaysUntil = (days: number): string =>
   relativeDays.format(days, "day");
 
+// When a payment is due, said for a person. An approximate date is "in ~5 days"; inside its
+// window, before or after the date, it is "any day now" rather than "2 days ago": the job
+// leaves the date in place until the window is over, so it is not late yet.
+export const describeDue = (days: number, flex = 0): string => {
+  if (flex <= 0) return formatDaysUntil(days);
+  if (Math.abs(days) <= flex) return "any day now";
+  return days > 0 ? `in ~${days} days` : formatDaysUntil(days);
+};
+
+// The day count to pick a colour by: inside an approximate window it counts as due today
+export const dueUrgencyDays = (days: number, flex = 0) =>
+  flex > 0 && Math.abs(days) <= flex ? 0 : days;
+
 // Urgency in two steps: amber when a payment is close, red only once it is overdue,
 // so red keeps meaning "something is wrong"
 export const getUrgencyTextColor = (days: number) => {

@@ -37,6 +37,8 @@ export interface Subscription {
   trialEndsOn?: string | null;
   // No payment after this day (null: no end)
   endsOn?: string | null;
+  // The charge lands up to this many days either side of nextBillingDate (0: exact)
+  dateFlexDays?: number;
 }
 
 export interface WriteSubscription {
@@ -50,6 +52,7 @@ export interface WriteSubscription {
   serviceUrl?: string;
   trialEndsOn?: string | null;
   endsOn?: string | null;
+  dateFlexDays?: number;
 }
 
 export interface User {

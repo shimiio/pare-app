@@ -1,6 +1,7 @@
 using FluentValidation;
 using Pare.Application.Subscriptions.DTOs;
 using Pare.Domain.Enums;
+using Pare.Application.Services;
 
 namespace Pare.Application.Subscriptions.Validators;
 
@@ -28,8 +29,9 @@ public sealed class SubscriptionWriteDtoValidator : AbstractValidator<Subscripti
         // refused just after midnight in Europe.
         // An active subscription has a payment ahead. One that has stopped (it ended, or was
         // cancelled) keeps the date of its last payment, which is in the past.
+        // An approximate date stays while its window is open, so it may be that much further back
         RuleFor(x => x.NextBillingDate)
-            .GreaterThanOrEqualTo(x => UtcToday().AddDays(-1))
+            .GreaterThanOrEqualTo(x => UtcToday().AddDays(-1 - x.DateFlexDays))
             .When(x => x.Status == Status.Active)
             .WithMessage("Next billing date cannot be in the past");
         RuleFor(x => x.NextBillingDate)
@@ -59,6 +61,10 @@ public sealed class SubscriptionWriteDtoValidator : AbstractValidator<Subscripti
             .NotEqual(Status.Active)
             .When(x => x.EndsOn is not null && x.EndsOn < UtcToday().AddDays(-1))
             .WithMessage("A subscription that has ended cannot be active");
+
+        RuleFor(x => x.DateFlexDays)
+            .InclusiveBetween(0, ReminderService.MaxDateFlexDays)
+            .WithMessage($"The date can be off by 0 to {ReminderService.MaxDateFlexDays} days");
 
         RuleFor(x => x.ServiceUrl)
             .MaximumLength(200).WithMessage("Service URL cannot exceed 200 characters");

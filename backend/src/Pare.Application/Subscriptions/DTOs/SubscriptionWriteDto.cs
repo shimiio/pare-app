@@ -16,4 +16,6 @@ public sealed class SubscriptionWriteDto
     public DateOnly? TrialEndsOn { get; set; }
     // No payment after this day (null: no end)
     public DateOnly? EndsOn { get; set; }
+    // The charge can land this many days either side of the date (0: exact)
+    public int DateFlexDays { get; set; }
 }
