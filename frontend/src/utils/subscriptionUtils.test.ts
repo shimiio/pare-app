@@ -7,6 +7,8 @@ import {
   getYearlyExpenses,
   getMonthlyExpenses,
   getBillingCycleSpan,
+  lastPaymentOnOrBefore,
+  nthPaymentIso,
   todayIso,
 } from "./subscriptionUtils";
 
@@ -233,5 +235,27 @@ describe("todayIso", () => {
   it("should give the local date, not the UTC one", () => {
     // 00:30 local time on 2 Dec; in any zone east of UTC the UTC date is still 1 Dec
     expect(todayIso(new Date(2026, 11, 2, 0, 30))).toBe("2026-12-02");
+  });
+});
+
+describe("end dates and trials", () => {
+  it("finds the date of the n-th payment", () => {
+    expect(nthPaymentIso("2026-01-31", BillingCycle.Monthly, 1)).toBe("2026-01-31"); // a one-off
+    expect(nthPaymentIso("2026-01-31", BillingCycle.Monthly, 2)).toBe("2026-02-28");
+    expect(nthPaymentIso("2026-12-01", BillingCycle.Weekly, 3)).toBe("2026-12-15");
+  });
+
+  it("finds the last payment on or before an end date", () => {
+    expect(lastPaymentOnOrBefore("2026-10-05", BillingCycle.Monthly, "2026-12-20")).toBe("2026-12-05");
+    expect(lastPaymentOnOrBefore("2026-10-05", BillingCycle.Monthly, "2026-12-05")).toBe("2026-12-05");
+  });
+
+  it("runs the peel bar from the start of a trial to its first payment", () => {
+    const span = getBillingCycleSpan(
+      { nextBillingDate: "2026-12-17", billingCycle: BillingCycle.Monthly, startDate: "2026-12-03", trialEndsOn: "2026-12-17" },
+      new Date(2026, 11, 10),
+    );
+    expect(span.start.toISOString().slice(0, 10)).toBe("2026-12-03");
+    expect(span.progress).toBeCloseTo(0.5);
   });
 });

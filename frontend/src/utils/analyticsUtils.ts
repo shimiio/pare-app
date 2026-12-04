@@ -11,6 +11,12 @@ const parseDay = (iso: string) => {
   return { y, m: m - 1, d };
 };
 
+// A yyyy-mm-dd date as UTC midnight, the form every date here is compared in
+export const dayOf = (iso: string) => {
+  const { y, m, d } = parseDay(iso);
+  return Date.UTC(y, m, d);
+};
+
 const daysInMonth = (year: number, monthIndex: number) =>
   new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
 
@@ -33,6 +39,14 @@ export const nthPayment = (anchorIso: string, cycle: BillingCycleValue, k: numbe
   }
 };
 
+// The day payments are counted from: the end of a free trial (its first payment), or the start
+export const firstPaymentDate = (sub: Pick<Subscription, "startDate" | "trialEndsOn">) =>
+  sub.trialEndsOn ?? sub.startDate;
+
+// The last day a subscription can charge, as UTC midnight; no end is Infinity
+const lastDay = (sub: Pick<Subscription, "endsOn">) =>
+  sub.endsOn ? dayOf(sub.endsOn) : Infinity;
+
 export interface UpcomingPayment {
   day: number; // UTC midnight
   sub: Subscription;
@@ -52,26 +66,32 @@ export const getUpcomingPayments = (
   for (const sub of subs) {
     for (let k = 0; k < 400; k++) {
       const day = nthPayment(sub.nextBillingDate, sub.billingCycle, k);
-      if (day >= until) break;
+      if (day >= until || day > lastDay(sub)) break;
       if (day >= from) payments.push({ day, sub });
     }
   }
   return payments.sort((a, b) => a.day - b.day);
 };
 
-// How many payments a subscription has made from its start date up to and including today.
-// It assumes it ran without a break, so it is an estimate for a paused-and-resumed one.
+// How many payments a subscription has made up to and including today: from the end of its
+// free trial (or its start), and none after its end date. It assumes it ran without a break,
+// so it is an estimate for a paused-and-resumed one.
 export const countPaymentsSince = (
-  sub: Pick<Subscription, "startDate" | "billingCycle">,
+  sub: Pick<Subscription, "startDate" | "billingCycle" | "trialEndsOn" | "endsOn">,
   now: Date = new Date(),
 ): number => {
-  if (!sub.startDate) return 0;
-  const today = utcDay(now);
+  const anchor = firstPaymentDate(sub);
+  if (!anchor) return 0;
+  const until = Math.min(utcDay(now), lastDay(sub));
   let count = 0;
   // A weekly subscription makes about 520 payments in ten years; this is a safety limit
-  while (count < 5000 && nthPayment(sub.startDate, sub.billingCycle, count) <= today) count++;
+  while (count < 5000 && nthPayment(anchor, sub.billingCycle, count) <= until) count++;
   return count;
 };
+
+// Still in its free trial: nothing paid yet
+export const isInTrial = (sub: Pick<Subscription, "trialEndsOn">, now: Date = new Date()) =>
+  !!sub.trialEndsOn && utcDay(now) < dayOf(sub.trialEndsOn);
 
 // Split `total` whole cells between values in proportion to them (largest remainder), so the
 // cells always add up to exactly `total`. Zero values get no cells.

@@ -33,6 +33,10 @@ export interface Subscription {
   nextBillingDate: string;
   startDate: string;
   serviceUrl: string;
+  // Free until this day, which is the first payment (null: paid from the start)
+  trialEndsOn?: string | null;
+  // No payment after this day (null: no end)
+  endsOn?: string | null;
 }
 
 export interface WriteSubscription {
@@ -44,6 +48,8 @@ export interface WriteSubscription {
   nextBillingDate: string;
   startDate?: string;
   serviceUrl?: string;
+  trialEndsOn?: string | null;
+  endsOn?: string | null;
 }
 
 export interface User {
