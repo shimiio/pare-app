@@ -1,40 +1,75 @@
 using Microsoft.Extensions.Logging;
 using Pare.Application.Interfaces;
+using Pare.Domain.Entities;
 
 namespace Pare.Application.Services;
 
-public sealed class ReminderService(IEmailService emailService, ISubscriptionRepository subscriptionRepository, IUnsubscribeTokenRepository unsubscribeRepo, ILogger<ReminderService> logger) : IReminderService
+// Runs every hour. Each user gets their reminder on their own clock: so many days before a
+// payment (ReminderDaysBefore), from the hour they chose (ReminderHour) in their time zone.
+public sealed class ReminderService(
+    IEmailService emailService,
+    ISubscriptionRepository subscriptionRepository,
+    IUnsubscribeTokenRepository unsubscribeRepo,
+    TimeProvider time,
+    ILogger<ReminderService> logger) : IReminderService
 {
-    private readonly IUnsubscribeTokenRepository _unsubscribeRepo = unsubscribeRepo;
+    // The most days before a payment a user can ask for (the settings validator uses it too)
+    public const int MaxDaysBefore = 14;
 
     public async Task ExecuteAsync(CancellationToken ct)
     {
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        var reminderDate = today.AddDays(3);
+        var utcNow = time.GetUtcNow();
+        var utcToday = DateOnly.FromDateTime(utcNow.UtcDateTime);
 
-        var subscriptions = (await subscriptionRepository.GetActiveWithBillingDateAsync(reminderDate, ct)).ToList();
+        // Every user's date is within a day of the UTC date, so any reminder due right now,
+        // anywhere, is for a payment in this range. IsDue picks the ones due for each user.
+        var candidates = await subscriptionRepository.GetReminderCandidatesAsync(
+            from: utcToday.AddDays(-1), to: utcToday.AddDays(MaxDaysBefore + 1), ct);
 
-        if (subscriptions.Count == 0)
+        var dueByUser = candidates
+            .Where(s => IsDue(s, utcNow))
+            .GroupBy(s => s.UserId)
+            .ToList();
+
+        if (dueByUser.Count == 0)
         {
-            logger.LogInformation("ReminderService: no reminders to send today");
+            logger.LogInformation("ReminderService: no reminders due this hour");
             return;
         }
 
-        var grouped = subscriptions.GroupBy(s => s.User).ToList();
-
-        foreach (var group in grouped)
+        foreach (var group in dueByUser)
         {
-            var unsubscribeToken = await _unsubscribeRepo.GetByUserIdAsync(group.Key.Id, ct);
+            var user = group.First().User;
+            var subscriptions = group.ToList();
+            var unsubscribeToken = await unsubscribeRepo.GetByUserIdAsync(user.Id, ct);
 
             await emailService.SendReminderAsync(
-                toEmail: group.Key.Email,
-                toName: group.Key.Name,
-                subscriptions: [.. group],
-                unsubscribeToken: unsubscribeToken?.Token ?? string.Empty);
+                toEmail: user.Email,
+                toName: user.Name,
+                subscriptions: subscriptions,
+                unsubscribeToken: unsubscribeToken?.Token ?? string.Empty,
+                today: DateOnly.FromDateTime(user.LocalNow(utcNow)));
+
+            // Marked straight after this user's email, not after the whole loop: if the email to
+            // the next user fails and Hangfire retries the job, this user is not emailed twice
+            await subscriptionRepository.MarkRemindedAsync(subscriptions.Select(s => s.Id), ct);
         }
 
         logger.LogInformation("ReminderService: sent {Count} reminder emails for {SubCount} subscriptions",
-            grouped.Count,
-            subscriptions.Count);
+            dueByUser.Count,
+            dueByUser.Sum(g => g.Count()));
+    }
+
+    // Due when, on the user's own clock, it is the reminder day and the reminder hour has come,
+    // and this payment has not had its reminder yet. "Has come" rather than "is exactly": if
+    // the server was down at that hour, the next run that day still sends it.
+    public static bool IsDue(Subscription subscription, DateTimeOffset utcNow)
+    {
+        var user = subscription.User;
+        var local = user.LocalNow(utcNow);
+
+        return subscription.LastReminderForDate != subscription.NextBillingDate
+            && subscription.NextBillingDate.AddDays(-user.ReminderDaysBefore) == DateOnly.FromDateTime(local)
+            && local.Hour >= user.ReminderHour;
     }
 }

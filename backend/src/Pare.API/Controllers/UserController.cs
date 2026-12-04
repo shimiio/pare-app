@@ -10,6 +10,8 @@ using Pare.Application.User.Commands.ChangeUserEmail;
 using Pare.Application.User.Commands.ChangeUserPassword;
 using Pare.Application.User.Commands.UpdateUserCurrency;
 using Pare.Application.User.Commands.DeleteUser;
+using Pare.Application.User.Commands.UpdateUserTimeZone;
+using Pare.Application.User.Commands.UpdateUserReminders;
 
 namespace Pare.API.Controllers;
 
@@ -67,6 +69,24 @@ public sealed class UserController(IMediator mediator) : ControllerBase
     {
         var userId = GetUserId();
         var updated = await _mediator.Send(new UpdateUserCurrencyCommand(userId, update));
+        return Ok(updated);
+    }
+
+    // PATCH /api/user/update-timezone
+    [HttpPatch("update-timezone")]
+    public async Task<IActionResult> UpdateTimeZoneAsync([FromBody] UpdateTimeZoneDto update)
+    {
+        var userId = GetUserId();
+        var updated = await _mediator.Send(new UpdateUserTimeZoneCommand(userId, update));
+        return Ok(updated);
+    }
+
+    // PATCH /api/user/update-reminders
+    [HttpPatch("update-reminders")]
+    public async Task<IActionResult> UpdateRemindersAsync([FromBody] UpdateRemindersDto update)
+    {
+        var userId = GetUserId();
+        var updated = await _mediator.Send(new UpdateUserRemindersCommand(userId, update));
         return Ok(updated);
     }
 

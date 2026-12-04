@@ -22,7 +22,10 @@ public sealed class GetUserByIdHandler(IUserRepository repo)
             Currency = user.Currency,
             IsEmailVerified = user.IsEmailVerified,
             IsDemo = user.IsDemo,
-            DemoExpiresAtUtc = user.DemoExpiresAtUtc
+            DemoExpiresAtUtc = user.DemoExpiresAtUtc,
+            TimeZone = user.TimeZone,
+            ReminderDaysBefore = user.ReminderDaysBefore,
+            ReminderHour = user.ReminderHour
         };
     }
 }

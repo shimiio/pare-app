@@ -12,14 +12,14 @@ namespace Pare.Infrastructure.Services;
 // (EmailTemplates), so what you see locally is what users get.
 public sealed class SmtpEmailService(IConfiguration config, ILogger<SmtpEmailService> logger) : IEmailService
 {
-    public async Task SendReminderAsync(string toEmail, string toName, IEnumerable<Domain.Entities.Subscription> subscriptions, string unsubscribeToken)
+    public async Task SendReminderAsync(string toEmail, string toName, IEnumerable<Domain.Entities.Subscription> subscriptions, string unsubscribeToken, DateOnly today)
     {
         var appUrl = config["App:BaseUrl"] ?? "http://localhost:5000";
         var content = EmailTemplates.Reminder(
             toName,
             toEmail,
             [.. subscriptions],
-            today: DateOnly.FromDateTime(DateTime.UtcNow),
+            today,
             appUrl,
             unsubscribeUrl: $"{appUrl}/unsubscribe?token={Uri.EscapeDataString(unsubscribeToken)}");
 
