@@ -12,7 +12,7 @@ public sealed class Subscription
     public DateOnly CalculateNextBillingDate(DateOnly? after = null)
     {
         var from = after ?? NextBillingDate;
-        var anchor = StartDate == default ? NextBillingDate : StartDate;
+        var anchor = FirstPaymentDate;
 
         for (var k = 0; ; k++)
         {
@@ -31,9 +31,26 @@ public sealed class Subscription
 
         // The first payment from today on: a subscription the job missed for a few cycles
         // (server down) catches up at once instead of one cycle per run
-        NextBillingDate = CalculateNextBillingDate(after: today.AddDays(-1));
+        var next = CalculateNextBillingDate(after: today.AddDays(-1));
+
+        // Past its end there is no next payment: it stops, and the date stays on its last one
+        if (EndsOn is not null && next > EndsOn)
+        {
+            Status = Status.Cancelled;
+            return true;
+        }
+
+        NextBillingDate = next;
         return true;
     }
+
+    // The day payments are counted from: the end of a free trial (the first paid day), or the
+    // start date. Without a start date (rows from before it existed), the next payment.
+    public DateOnly FirstPaymentDate =>
+        TrialEndsOn ?? (StartDate == default ? NextBillingDate : StartDate);
+
+    // Still in the free trial: nothing has been paid yet
+    public bool IsInTrial(DateOnly today) => TrialEndsOn is not null && today < TrialEndsOn;
 
     // The k-th payment from the anchor; k = 0 is the anchor itself
     private DateOnly? PaymentAt(DateOnly anchor, int k) => BillingCycle switch
@@ -59,6 +76,14 @@ public sealed class Subscription
     // a job run that retries, or a second run in the same hour, sees it and sends nothing again.
     // A new payment date (renewed or edited) no longer matches, so its reminder can go out.
     public DateOnly? LastReminderForDate { get; set; }
+
+    // A free trial: nothing is paid before this day, and the first payment is on it
+    // (StartDate is when the trial began). Null for a subscription paid from the start.
+    public DateOnly? TrialEndsOn { get; set; }
+
+    // The last day it can charge: a one-off, a fixed number of payments, a gift that runs out.
+    // No payment after it; the renewal job marks it Cancelled once it is over. Null: no end.
+    public DateOnly? EndsOn { get; set; }
 
     public int UserId { get; set; }
     public User User { get; set; } = null!;

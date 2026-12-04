@@ -14,6 +14,8 @@ public sealed class SubscriptionDto
     public DateOnly NextBillingDate { get; set; }
     public DateOnly StartDate { get; set; }
     public string ServiceUrl { get; set; } = string.Empty;
+    public DateOnly? TrialEndsOn { get; set; }
+    public DateOnly? EndsOn { get; set; }
 
     public static SubscriptionDto FromEntity(Subscription s) => new()
     {
@@ -25,6 +27,8 @@ public sealed class SubscriptionDto
         Status = s.Status,
         NextBillingDate = s.NextBillingDate,
         StartDate = s.StartDate,
-        ServiceUrl = s.ServiceUrl
+        ServiceUrl = s.ServiceUrl,
+        TrialEndsOn = s.TrialEndsOn,
+        EndsOn = s.EndsOn
     };
 }

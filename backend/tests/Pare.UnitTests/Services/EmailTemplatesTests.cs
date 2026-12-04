@@ -79,4 +79,25 @@ public sealed class EmailTemplatesTests
         email.Html.Should().Contain("123456");
         email.Text.Should().Contain("Your code: 123456");
     }
+
+    [Fact]
+    public void Reminder_ForTheEndOfAFreeTrial_SaysTheTrialEnds()
+    {
+        var sub = Sub("Discord Nitro", 9.99m);
+        sub.TrialEndsOn = sub.NextBillingDate;
+
+        var email = Reminder(sub);
+
+        email.Subject.Should().Be("The free trial of Discord Nitro ends on 5 Dec: 9,99 €");
+        email.Text.Should().Contain("first payment after the free trial");
+    }
+
+    [Fact]
+    public void Reminder_AfterTheTrial_IsAnOrdinaryRenewal()
+    {
+        var sub = Sub("Discord Nitro", 9.99m);
+        sub.TrialEndsOn = sub.NextBillingDate.AddMonths(-1);
+
+        Reminder(sub).Subject.Should().Be("Discord Nitro renews on 5 Dec: 9,99 €");
+    }
 }

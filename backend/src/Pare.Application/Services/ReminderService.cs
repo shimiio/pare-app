@@ -68,7 +68,9 @@ public sealed class ReminderService(
         var user = subscription.User;
         var local = user.LocalNow(utcNow);
 
-        return subscription.LastReminderForDate != subscription.NextBillingDate
+        // A payment of 0 takes no money, so there is nothing to warn about
+        return subscription.Price > 0
+            && subscription.LastReminderForDate != subscription.NextBillingDate
             && subscription.NextBillingDate.AddDays(-user.ReminderDaysBefore) == DateOnly.FromDateTime(local)
             && local.Hour >= user.ReminderHour;
     }

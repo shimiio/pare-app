@@ -110,6 +110,9 @@ namespace Pare.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateOnly?>("EndsOn")
+                        .HasColumnType("date");
+
                     b.Property<DateOnly?>("LastReminderForDate")
                         .HasColumnType("date");
 
@@ -133,6 +136,9 @@ namespace Pare.Infrastructure.Migrations
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("TrialEndsOn")
+                        .HasColumnType("date");
 
                     b.Property<int>("UserId")
                         .HasColumnType("integer");
