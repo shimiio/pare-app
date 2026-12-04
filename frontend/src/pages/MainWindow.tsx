@@ -11,7 +11,7 @@ import { demoErrorMessage, useStartDemo } from "../hooks/useDemo";
 
 // What the app does, in the words the app itself uses on its pages
 const FEATURES = [
-  { icon: Bell, title: "Reminders", text: "An email 3 days before each payment" },
+  { icon: Bell, title: "Reminders", text: "An email before each payment, at the hour you pick" },
   { icon: Coins, title: "Any currency", text: "Each price in its own currency, totals in yours" },
   { icon: ChartNoAxesColumn, title: "Analytics", text: "Where the money goes, and what is due next" },
 ];

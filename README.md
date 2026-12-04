@@ -12,7 +12,7 @@ A subscription manager I built to track what I'm actually spending on recurring 
 
 - Track subscriptions across billing cycles: monthly, yearly, weekly and every 28 days
 - Multi-currency support with live exchange rates (proxied through the backend); each price stays in its own currency, totals are shown in yours
-- Email reminders 3 days before a renewal
+- Email reminders before a renewal: as many days ahead and at the hour you choose, in your own time zone
 - Dashboard: what you spend a month, the next payment, what comes after it, and the biggest costs
 - Analytics: where the money goes, the split by billing cycle, the next 30 days, and how much you've paid so far
 - A demo without signing up: a private account with sample data, deleted after 24 hours
