@@ -5,7 +5,8 @@ import { useSubscriptions } from "../hooks/useSubscriptions";
 import { useCurrencyConverter } from "../hooks/useCurrencyConverter";
 import { BILLING_CYCLE_NAMES, Status, type Subscription } from "../types";
 import {
-  formatDaysUntil,
+  describeDue,
+  dueUrgencyDays,
   getDaysUtil,
   getUrgencyTextColor,
 } from "../utils/dateUtils";
@@ -86,6 +87,7 @@ export default function Dashboard() {
   // The first payment has its own card; the list carries on from the one after it
   const [next, ...later] = active;
   const nextDays = getDaysUtil(next.nextBillingDate);
+  const nextFlex = next.dateFlexDays ?? 0;
   const nextCycle = getBillingCycleSpan(next);
 
   // The subscriptions that cost the most per month, with their share of the monthly total
@@ -140,9 +142,9 @@ export default function Dashboard() {
             <div>
               <p className="text-sm text-fg-3">Next payment</p>
               <p
-                className={`mt-1 text-3xl 2xl:text-4xl font-bold tracking-tight first-letter:uppercase ${getUrgencyTextColor(nextDays)}`}
+                className={`mt-1 text-3xl 2xl:text-4xl font-bold tracking-tight first-letter:uppercase ${getUrgencyTextColor(dueUrgencyDays(nextDays, nextFlex))}`}
               >
-                {formatDaysUntil(nextDays)}
+                {describeDue(nextDays, nextFlex)}
               </p>
               <div className="mt-3 flex items-center gap-2.5 min-w-0">
                 <ServiceIcon subscription={next} />

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { formatDaysUntil, getDaysUtil, getLabelColor } from "./dateUtils";
+import { describeDue, dueUrgencyDays, formatDaysUntil, getDaysUtil, getLabelColor } from "./dateUtils";
 
 describe("getDaysUtil", () => {
   beforeEach(() => {
@@ -65,5 +65,24 @@ describe("formatDaysUntil", () => {
 
   it("should describe a passed date", () => {
     expect(formatDaysUntil(-2)).toBe("2 days ago");
+  });
+});
+
+describe("approximate dates", () => {
+  it("says the usual thing for an exact date", () => {
+    expect(describeDue(3)).toBe("in 3 days");
+    expect(describeDue(-2)).toBe("2 days ago");
+  });
+
+  it("says any day now inside the window, before or after the date", () => {
+    expect(describeDue(2, 2)).toBe("any day now");
+    expect(describeDue(-1, 2)).toBe("any day now");
+    expect(dueUrgencyDays(-1, 2)).toBe(0);
+  });
+
+  it("says about how many days outside the window", () => {
+    expect(describeDue(9, 2)).toBe("in ~9 days");
+    expect(describeDue(-4, 2)).toBe("4 days ago");
+    expect(dueUrgencyDays(-4, 2)).toBe(-4);
   });
 });

@@ -29,8 +29,9 @@ public sealed class SubscriptionWriteDtoValidator : AbstractValidator<Subscripti
         // refused just after midnight in Europe.
         // An active subscription has a payment ahead. One that has stopped (it ended, or was
         // cancelled) keeps the date of its last payment, which is in the past.
+        // An approximate date stays while its window is open, so it may be that much further back
         RuleFor(x => x.NextBillingDate)
-            .GreaterThanOrEqualTo(x => UtcToday().AddDays(-1))
+            .GreaterThanOrEqualTo(x => UtcToday().AddDays(-1 - x.DateFlexDays))
             .When(x => x.Status == Status.Active)
             .WithMessage("Next billing date cannot be in the past");
         RuleFor(x => x.NextBillingDate)

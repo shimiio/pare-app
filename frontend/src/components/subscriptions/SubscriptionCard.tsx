@@ -7,7 +7,8 @@ import {
 } from "../../types";
 import { formatCurrency } from "../../utils/formatUtils";
 import {
-  formatDaysUntil,
+  describeDue,
+  dueUrgencyDays,
   getDaysUtil,
   getUrgencyTextColor,
 } from "../../utils/dateUtils";
@@ -45,6 +46,7 @@ const shortDate = (iso: string) =>
 export default function SubscriptionCard({ subscription, onClick }: SubscriptionCardProps) {
   const isActive = subscription.status === Status.Active;
   const inTrial = isActive && isInTrial(subscription);
+  const flex = subscription.dateFlexDays ?? 0;
   // Stopped on its own at its end date, not cancelled by hand
   const hasEnded =
     subscription.status === Status.Cancelled && !!subscription.endsOn && getDaysUtil(subscription.endsOn) < 0;
@@ -79,7 +81,7 @@ export default function SubscriptionCard({ subscription, onClick }: Subscription
               <>
                 {cycleName} ·{" "}
                 {isActive
-                  ? shortDate(subscription.nextBillingDate)
+                  ? `${flex > 0 ? "≈ " : ""}${shortDate(subscription.nextBillingDate)}`
                   : hasEnded
                     ? `Ended ${shortDate(subscription.endsOn!)}`
                     : STATUS_NAMES[subscription.status as keyof typeof STATUS_NAMES]}
@@ -101,8 +103,8 @@ export default function SubscriptionCard({ subscription, onClick }: Subscription
               progress={getBillingCycleSpan(subscription).progress}
               className="flex-1 max-w-64"
             />
-            <span className={`shrink-0 text-xs font-medium ${getUrgencyTextColor(days)}`}>
-              {formatDaysUntil(days)}
+            <span className={`shrink-0 text-xs font-medium ${getUrgencyTextColor(dueUrgencyDays(days, flex))}`}>
+              {describeDue(days, flex)}
             </span>
           </div>
         )}
