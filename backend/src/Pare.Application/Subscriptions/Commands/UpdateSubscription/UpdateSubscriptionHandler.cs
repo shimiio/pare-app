@@ -25,6 +25,8 @@ public sealed class UpdateSubscriptionHandler(ISubscriptionRepository repo)
             NextBillingDate = command.UpdateDto.NextBillingDate,
             StartDate = command.UpdateDto.StartDate,
             ServiceUrl = command.UpdateDto.ServiceUrl,
+            TrialEndsOn = command.UpdateDto.TrialEndsOn,
+            EndsOn = command.UpdateDto.EndsOn,
         };
 
         var updated = await _repo.UpdateAsync(command.Id, command.UserId, subscription, ct) ?? throw new NotFoundException("Subscription not found");

@@ -66,6 +66,17 @@ public static class EmailTemplates
         var what = single ? subscriptions[0].Name : $"{subscriptions.Count} subscriptions";
         var verb = single ? "renews" : "renew";
 
+        // The payment that ends a free trial is the first one: the moment to cancel if it was
+        // only a try. A single trial gets its own headline; in a list, its line says so.
+        static bool EndsTrial(Subscription s) => s.TrialEndsOn == s.NextBillingDate;
+        if (single && EndsTrial(subscriptions[0]))
+        {
+            what = $"The free trial of {subscriptions[0].Name}";
+            verb = "ends";
+        }
+        static string Detail(Subscription s) =>
+            EndsTrial(s) ? $"{CycleName(s.BillingCycle)}, first payment after the free trial" : CycleName(s.BillingCycle);
+
         // A total only means something when everything is in one currency
         var currencies = subscriptions.Select(s => s.Currency).Distinct().ToList();
         var total = currencies.Count == 1 ? Money(subscriptions.Sum(s => s.Price), currencies[0]) : null;
@@ -78,7 +89,7 @@ public static class EmailTemplates
             <tr>
                 <td style="padding:12px 0;border-top:1px solid {Raised};">
                     <div style="font-size:15px;font-weight:600;color:{Fg};">{E(s.Name)}</div>
-                    <div style="padding-top:2px;font-size:13px;color:{Fg4};">{CycleName(s.BillingCycle)}</div>
+                    <div style="padding-top:2px;font-size:13px;color:{Fg4};">{E(Detail(s))}</div>
                 </td>
                 <td align="right" style="padding:12px 0;border-top:1px solid {Raised};font-size:15px;font-weight:600;color:{Fg};white-space:nowrap;">
                     {Money(s.Price, s.Currency)}
@@ -119,7 +130,7 @@ public static class EmailTemplates
 
             Hi {toName}, a heads-up before the money goes.
 
-            {string.Join("\n", subscriptions.Select(s => $"- {s.Name} ({CycleName(s.BillingCycle)}): {Money(s.Price, s.Currency)}"))}
+            {string.Join("\n", subscriptions.Select(s => $"- {s.Name} ({Detail(s)}): {Money(s.Price, s.Currency)}"))}
             {(total is null || single ? "" : $"\nTotal: {total}\n")}
             Not using {(single ? "it" : "one of them")} any more? Cancel with the service before then, and mark it Cancelled in pare.
 

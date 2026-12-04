@@ -3,7 +3,7 @@ import {
   type BillingCycleValue,
   type Subscription,
 } from "../types";
-import { nthPayment, utcDay } from "./analyticsUtils";
+import { dayOf, nthPayment, utcDay } from "./analyticsUtils";
 
 // price input validation
 export const sanitizePriceInput = (value: string): string | null => {
@@ -30,6 +30,25 @@ export const calculateNextBilling = (
   // 10000 weekly payments are about 190 years: a safety limit, not a real case
   while (k < 10000 && nthPayment(startDateStr, cycle, k) < today) k++;
   return new Date(nthPayment(startDateStr, cycle, k)).toISOString().slice(0, 10);
+};
+
+const isoDay = (day: number) => new Date(day).toISOString().slice(0, 10);
+
+// The date of the n-th payment (n = 1 is the first) counted from an anchor, as yyyy-mm-dd:
+// the end date of a subscription that stops after n payments
+export const nthPaymentIso = (anchorIso: string, cycle: BillingCycleValue, n: number): string =>
+  isoDay(nthPayment(anchorIso, cycle, Math.max(0, n - 1)));
+
+// The last payment on or before an end date: where a finished subscription's date stays
+export const lastPaymentOnOrBefore = (
+  anchorIso: string,
+  cycle: BillingCycleValue,
+  endIso: string,
+): string => {
+  const end = dayOf(endIso);
+  let k = 0;
+  while (k < 10000 && nthPayment(anchorIso, cycle, k + 1) <= end) k++;
+  return isoDay(nthPayment(anchorIso, cycle, k));
 };
 
 // Today's date in the user's time zone as yyyy-mm-dd, the value a date input expects.
@@ -101,14 +120,19 @@ export interface BillingCycleSpan {
 // the next billing date stepped one cycle back; a month back from 31 March is 28/29 February,
 // not 3 March. Dates are compared as calendar days, so the time of day does not matter.
 export const getBillingCycleSpan = (
-  sub: Pick<Subscription, "nextBillingDate" | "billingCycle">,
+  sub: Pick<Subscription, "nextBillingDate" | "billingCycle"> &
+    Partial<Pick<Subscription, "startDate" | "trialEndsOn">>,
   now: Date = new Date(),
 ): BillingCycleSpan => {
   const [y, m, d] = sub.nextBillingDate.slice(0, 10).split("-").map(Number);
   const end = Date.UTC(y, m - 1, d);
 
   let start: number;
-  switch (sub.billingCycle) {
+  // During a free trial the bar runs from the start of the trial to its first payment
+  const inTrial = !!sub.startDate && sub.trialEndsOn?.slice(0, 10) === sub.nextBillingDate.slice(0, 10);
+  if (inTrial) {
+    start = dayOf(sub.startDate!);
+  } else switch (sub.billingCycle) {
     case BillingCycle.Yearly:
       start = Date.UTC(y - 1, m - 1, Math.min(d, daysInMonth(y - 1, m - 1)));
       break;

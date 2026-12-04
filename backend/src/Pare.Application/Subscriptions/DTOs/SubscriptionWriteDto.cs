@@ -12,4 +12,8 @@ public sealed class SubscriptionWriteDto
     public DateOnly NextBillingDate { get; set; }
     public DateOnly StartDate { get; set; }
     public string ServiceUrl { get; set; } = string.Empty;
+    // Free until this day, which is the first payment (null: no trial)
+    public DateOnly? TrialEndsOn { get; set; }
+    // No payment after this day (null: no end)
+    public DateOnly? EndsOn { get; set; }
 }

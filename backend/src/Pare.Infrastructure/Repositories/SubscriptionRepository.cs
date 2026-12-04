@@ -52,6 +52,8 @@ public sealed class SubscriptionRepository(AppDbContext db) : ISubscriptionRepos
         updated.NextBillingDate = subscription.NextBillingDate;
         updated.StartDate = subscription.StartDate;
         updated.ServiceUrl = subscription.ServiceUrl;
+        updated.TrialEndsOn = subscription.TrialEndsOn;
+        updated.EndsOn = subscription.EndsOn;
 
         await _db.SaveChangesAsync(ct);
         return updated;

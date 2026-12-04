@@ -51,18 +51,23 @@ public sealed class SubscriptionWriteDtoValidatorTests
     }
 
     [Fact]
-    public void Validate_WithZeroPrice_ShouldHavePriceError()
+    public void Validate_WithZeroPrice_ShouldHaveNoPriceError()
     {
-        // Arrange
-        var dto = new SubscriptionWriteDto
-        {
-            Price = 0,
-        };
+        // A free plan, or a gift that runs out
+        var dto = new SubscriptionWriteDto { Price = 0 };
 
-        // Act
         var result = _validator.TestValidate(dto);
 
-        // Assert
+        result.ShouldNotHaveValidationErrorFor(s => s.Price);
+    }
+
+    [Fact]
+    public void Validate_WithNegativePrice_ShouldHavePriceError()
+    {
+        var dto = new SubscriptionWriteDto { Price = -1 };
+
+        var result = _validator.TestValidate(dto);
+
         result.ShouldHaveValidationErrorFor(s => s.Price);
     }
 
