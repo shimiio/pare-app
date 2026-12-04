@@ -46,7 +46,7 @@ export default function EditSubscriptionModal({ subscription, onClose }: Props) 
   const isPending = editMutation.isPending || deleteMutation.isPending;
 
   return (
-    <Modal title="Edit subscription" onClose={handleClose} isClosing={isClosing} className="md:max-w-md">
+    <Modal title="Edit subscription" onClose={handleClose} isClosing={isClosing} className="md:max-w-md lg:max-w-3xl">
       <SubscriptionForm
         initial={subscription}
         errors={errors}

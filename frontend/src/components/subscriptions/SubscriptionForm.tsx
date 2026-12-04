@@ -154,166 +154,172 @@ export default function SubscriptionForm({ initial, errors, onSubmit, actions }:
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col text-left">
-      <div className={MODAL_BODY}>
-        <Field label="Service">
-          <div className="relative flex items-center">
-            <span className="pointer-events-none absolute left-3 flex text-fg-4">
-              {iconUrl.length > 3 ? (
-                <img
-                  src={`https://www.google.com/s2/favicons?domain=${getDomain(iconUrl)}&sz=64`}
-                  width={18}
-                  height={18}
-                  className="rounded-sm object-contain"
-                  alt=""
-                />
-              ) : (
-                <Star size={16} />
-              )}
-            </span>
+      {/* One column on phones and tablets; from lg two, side by side: what it is on the
+          left, when it is paid on the right, so the modal is not taller than the screen */}
+      <div className={`${MODAL_BODY} lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8`}>
+        <div className="flex flex-col gap-5">
+          <Field label="Service">
+            <div className="relative flex items-center">
+              <span className="pointer-events-none absolute left-3 flex text-fg-4">
+                {iconUrl.length > 3 ? (
+                  <img
+                    src={`https://www.google.com/s2/favicons?domain=${getDomain(iconUrl)}&sz=64`}
+                    width={18}
+                    height={18}
+                    className="rounded-sm object-contain"
+                    alt=""
+                  />
+                ) : (
+                  <Star size={16} />
+                )}
+              </span>
+              <input
+                type="text"
+                value={name}
+                placeholder="e.g. Netflix"
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="off"
+                className={`${INPUT} pl-10`}
+              />
+            </div>
+          </Field>
+
+          <Field label="Website" hint="Optional, only used to show the service's icon">
             <input
               type="text"
-              value={name}
-              placeholder="e.g. Netflix"
-              onChange={(e) => setName(e.target.value)}
+              value={serviceUrl}
+              placeholder="netflix.com"
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              onChange={(e) => setServiceUrl(e.target.value)}
               autoComplete="off"
-              className={`${INPUT} pl-10`}
+              className={INPUT}
             />
+          </Field>
+
+          <div className="grid grid-cols-5 gap-3">
+            <Field label="Price" className="col-span-3">
+              <input
+                type="text"
+                inputMode="decimal"
+                value={price}
+                placeholder="0.00"
+                onChange={handlePriceChange}
+                onBlur={handlePriceBlur}
+                autoComplete="off"
+                className={`${INPUT} tabular-nums`}
+              />
+            </Field>
+            <Field label="Currency" className="col-span-2">
+              <Select value={currency} onChange={(e) => setCurrency(e.target.value)}>
+                {CURRENCIES.map(([code, symbol]) => (
+                  <option key={code} value={code}>
+                    {code} {symbol}
+                  </option>
+                ))}
+              </Select>
+            </Field>
           </div>
-        </Field>
 
-        <Field label="Website" hint="Optional, only used to show the service's icon">
-          <input
-            type="text"
-            value={serviceUrl}
-            placeholder="netflix.com"
-            inputMode="url"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            onChange={(e) => setServiceUrl(e.target.value)}
-            autoComplete="off"
-            className={INPUT}
-          />
-        </Field>
+          <Choice label="Billed" value={cycle} options={CYCLES} onChange={setCycle} />
 
-        <div className="grid grid-cols-5 gap-3">
-          <Field label="Price" className="col-span-3">
-            <input
-              type="text"
-              inputMode="decimal"
-              value={price}
-              placeholder="0.00"
-              onChange={handlePriceChange}
-              onBlur={handlePriceBlur}
-              autoComplete="off"
-              className={`${INPUT} tabular-nums`}
-            />
-          </Field>
-          <Field label="Currency" className="col-span-2">
-            <Select value={currency} onChange={(e) => setCurrency(e.target.value)}>
-              {CURRENCIES.map(([code, symbol]) => (
-                <option key={code} value={code}>
-                  {code} {symbol}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          {initial && <Choice label="Status" value={status} options={STATUSES} onChange={setStatus} />}
         </div>
 
-        <Choice label="Billed" value={cycle} options={CYCLES} onChange={setCycle} />
+        <div className="flex flex-col gap-5">
+          <Field label="Started on">
+            <input
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              className={DATE_INPUT}
+            />
+          </Field>
 
-        {initial && <Choice label="Status" value={status} options={STATUSES} onChange={setStatus} />}
-
-        <Field label="Started on">
-          <input
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className={DATE_INPUT}
+          <Choice
+            label="Free trial"
+            value={hasTrial ? "yes" : "no"}
+            options={TRIAL}
+            onChange={(value) => {
+              setHasTrial(value === "yes");
+              // Two weeks is the usual trial; easy to change
+              if (value === "yes" && !trialEnd && isValidDate) setTrialEnd(addDays(startDate, 14));
+            }}
           />
-        </Field>
-
-        <Choice
-          label="Free trial"
-          value={hasTrial ? "yes" : "no"}
-          options={TRIAL}
-          onChange={(value) => {
-            setHasTrial(value === "yes");
-            // Two weeks is the usual trial; easy to change
-            if (value === "yes" && !trialEnd && isValidDate) setTrialEnd(addDays(startDate, 14));
-          }}
-        />
-        {hasTrial && (
-          <Field label="Free until" hint="The first payment is on this day">
-            <input
-              type="date"
-              value={trialEnd}
-              min={startDate}
-              onChange={(e) => setTrialEnd(e.target.value)}
-              className={DATE_INPUT}
-            />
-          </Field>
-        )}
-
-        <Choice
-          label="Charge day"
-          value={flex}
-          // A saved value that is not one of the usual ones stays a choice
-          options={(FLEX_CHOICES.includes(flex) ? FLEX_CHOICES : [...FLEX_CHOICES, flex].sort((a, b) => a - b)).map(
-            (days) => ({ value: days, label: flexLabel(days) }),
+          {hasTrial && (
+            <Field label="Free until" hint="The first payment is on this day">
+              <input
+                type="date"
+                value={trialEnd}
+                min={startDate}
+                onChange={(e) => setTrialEnd(e.target.value)}
+                className={DATE_INPUT}
+              />
+            </Field>
           )}
-          onChange={setFlex}
-        />
 
-        <Choice label="Ends" value={endMode} options={ENDS} onChange={setEndMode} />
-        {endMode === "after" && (
-          <Field
-            label="Number of payments"
-            hint={endsOn ? `The last one is on ${longDate(endsOn)}` : "1 is a one-off payment"}
-          >
-            <input
-              type="text"
-              inputMode="numeric"
-              value={endAfter}
-              onChange={(e) => setEndAfter(e.target.value.replace(/\D/g, "").slice(0, 3))}
-              className={`${INPUT} tabular-nums`}
-            />
-          </Field>
-        )}
-        {endMode === "date" && (
-          <Field label="Last day" hint="No payment after this day">
-            <input
-              type="date"
-              value={endDate}
-              min={anchor || undefined}
-              onChange={(e) => setEndDate(e.target.value)}
-              className={DATE_INPUT}
-            />
-          </Field>
-        )}
+          <Choice
+            label="Charge day"
+            value={flex}
+            // A saved value that is not one of the usual ones stays a choice
+            options={(FLEX_CHOICES.includes(flex) ? FLEX_CHOICES : [...FLEX_CHOICES, flex].sort((a, b) => a - b)).map(
+              (days) => ({ value: days, label: flexLabel(days) }),
+            )}
+            onChange={setFlex}
+          />
 
-        {/* Label and date stacked, "in N days" on the right: the line stays short enough
-            for a narrow phone whichever cycle is picked, instead of wrapping word by word */}
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-pear/15 bg-pear/5 px-3.5 py-2.5">
-          <div className="min-w-0">
-            <p className="text-xs text-fg-3">
-              {ended ? "Ended, last payment" : isFirstAfterTrial ? "First payment, after the free trial" : "Next payment"}
-              {!ended && flex > 0 && `, give or take ${flex} ${flex === 1 ? "day" : "days"}`}
-            </p>
-            <p className="text-sm text-fg">
-              {nextBilling ? `${flex > 0 && !ended ? "≈ " : ""}${longDate(nextBilling)}` : isValidDate ? "Pick the dates" : "Pick a start date"}
-            </p>
+          <Choice label="Ends" value={endMode} options={ENDS} onChange={setEndMode} />
+          {endMode === "after" && (
+            <Field
+              label="Number of payments"
+              hint={endsOn ? `The last one is on ${longDate(endsOn)}` : "1 is a one-off payment"}
+            >
+              <input
+                type="text"
+                inputMode="numeric"
+                value={endAfter}
+                onChange={(e) => setEndAfter(e.target.value.replace(/\D/g, "").slice(0, 3))}
+                className={`${INPUT} tabular-nums`}
+              />
+            </Field>
+          )}
+          {endMode === "date" && (
+            <Field label="Last day" hint="No payment after this day">
+              <input
+                type="date"
+                value={endDate}
+                min={anchor || undefined}
+                onChange={(e) => setEndDate(e.target.value)}
+                className={DATE_INPUT}
+              />
+            </Field>
+          )}
+
+          {/* Label and date stacked, "in N days" on the right: the line stays short enough
+              for a narrow phone whichever cycle is picked, instead of wrapping word by word */}
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-pear/15 bg-pear/5 px-3.5 py-2.5">
+            <div className="min-w-0">
+              <p className="text-xs text-fg-3">
+                {ended ? "Ended, last payment" : isFirstAfterTrial ? "First payment, after the free trial" : "Next payment"}
+                {!ended && flex > 0 && `, give or take ${flex} ${flex === 1 ? "day" : "days"}`}
+              </p>
+              <p className="text-sm text-fg">
+                {nextBilling ? `${flex > 0 && !ended ? "≈ " : ""}${longDate(nextBilling)}` : isValidDate ? "Pick the dates" : "Pick a start date"}
+              </p>
+            </div>
+            {ended && (
+              <span className="shrink-0 whitespace-nowrap rounded-lg bg-fg/5 px-2 py-1 text-xs font-medium text-fg-3">
+                Ended
+              </span>
+            )}
+            {daysToNext !== null && (
+              <span className="shrink-0 whitespace-nowrap rounded-lg bg-pear/10 px-2 py-1 text-xs font-medium text-pear">
+                {describeDue(daysToNext, flex)}
+              </span>
+            )}
           </div>
-          {ended && (
-            <span className="shrink-0 whitespace-nowrap rounded-lg bg-fg/5 px-2 py-1 text-xs font-medium text-fg-3">
-              Ended
-            </span>
-          )}
-          {daysToNext !== null && (
-            <span className="shrink-0 whitespace-nowrap rounded-lg bg-pear/10 px-2 py-1 text-xs font-medium text-pear">
-              {describeDue(daysToNext, flex)}
-            </span>
-          )}
         </div>
       </div>
 
