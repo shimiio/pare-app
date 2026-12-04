@@ -16,6 +16,9 @@ public sealed class ReminderService(
     // The most days before a payment a user can ask for (the settings validator uses it too)
     public const int MaxDaysBefore = 14;
 
+    // The widest "± days" window a subscription date can have (the subscription validator uses it)
+    public const int MaxDateFlexDays = 7;
+
     public async Task ExecuteAsync(CancellationToken ct)
     {
         var utcNow = time.GetUtcNow();
@@ -24,7 +27,7 @@ public sealed class ReminderService(
         // Every user's date is within a day of the UTC date, so any reminder due right now,
         // anywhere, is for a payment in this range. IsDue picks the ones due for each user.
         var candidates = await subscriptionRepository.GetReminderCandidatesAsync(
-            from: utcToday.AddDays(-1), to: utcToday.AddDays(MaxDaysBefore + 1), ct);
+            from: utcToday.AddDays(-1), to: utcToday.AddDays(MaxDaysBefore + MaxDateFlexDays + 1), ct);
 
         var dueByUser = candidates
             .Where(s => IsDue(s, utcNow))
@@ -71,7 +74,8 @@ public sealed class ReminderService(
         // A payment of 0 takes no money, so there is nothing to warn about
         return subscription.Price > 0
             && subscription.LastReminderForDate != subscription.NextBillingDate
-            && subscription.NextBillingDate.AddDays(-user.ReminderDaysBefore) == DateOnly.FromDateTime(local)
+            // An approximate date is warned about before the earliest day it can come
+            && subscription.NextBillingDate.AddDays(-user.ReminderDaysBefore - subscription.DateFlexDays) == DateOnly.FromDateTime(local)
             && local.Hour >= user.ReminderHour;
     }
 }

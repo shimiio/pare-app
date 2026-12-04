@@ -27,11 +27,13 @@ public sealed class Subscription
     // Returns whether anything changed.
     public bool RenewIfPast(DateOnly today)
     {
-        if (NextBillingDate >= today) return false;
+        // An approximate date waits until its whole window has passed: the charge may still
+        // come a few days late, and until then it is the payment the user is waiting for
+        if (NextBillingDate.AddDays(DateFlexDays) >= today) return false;
 
-        // The first payment from today on: a subscription the job missed for a few cycles
-        // (server down) catches up at once instead of one cycle per run
-        var next = CalculateNextBillingDate(after: today.AddDays(-1));
+        // The first payment whose window is not over: a subscription the job missed for a few
+        // cycles (server down) catches up at once instead of one cycle per run
+        var next = CalculateNextBillingDate(after: today.AddDays(-1 - DateFlexDays));
 
         // Past its end there is no next payment: it stops, and the date stays on its last one
         if (EndsOn is not null && next > EndsOn)
@@ -84,6 +86,11 @@ public sealed class Subscription
     // The last day it can charge: a one-off, a fixed number of payments, a gift that runs out.
     // No payment after it; the renewal job marks it Cancelled once it is over. Null: no end.
     public DateOnly? EndsOn { get; set; }
+
+    // How many days either side of NextBillingDate the charge really lands, for services whose
+    // day moves on their side (bank processing, charges that wait for a balance). 0: exact.
+    // The reminder comes that many days earlier, and the date moves on after the window.
+    public int DateFlexDays { get; set; }
 
     public int UserId { get; set; }
     public User User { get; set; } = null!;

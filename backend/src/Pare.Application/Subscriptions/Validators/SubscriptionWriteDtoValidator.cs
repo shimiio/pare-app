@@ -1,6 +1,7 @@
 using FluentValidation;
 using Pare.Application.Subscriptions.DTOs;
 using Pare.Domain.Enums;
+using Pare.Application.Services;
 
 namespace Pare.Application.Subscriptions.Validators;
 
@@ -59,6 +60,10 @@ public sealed class SubscriptionWriteDtoValidator : AbstractValidator<Subscripti
             .NotEqual(Status.Active)
             .When(x => x.EndsOn is not null && x.EndsOn < UtcToday().AddDays(-1))
             .WithMessage("A subscription that has ended cannot be active");
+
+        RuleFor(x => x.DateFlexDays)
+            .InclusiveBetween(0, ReminderService.MaxDateFlexDays)
+            .WithMessage($"The date can be off by 0 to {ReminderService.MaxDateFlexDays} days");
 
         RuleFor(x => x.ServiceUrl)
             .MaximumLength(200).WithMessage("Service URL cannot exceed 200 characters");
