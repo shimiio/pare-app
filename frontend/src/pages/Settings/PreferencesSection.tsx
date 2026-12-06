@@ -135,23 +135,27 @@ function TimeZoneRow({ user }: { user: User }) {
           "Payment days and reminders follow it"
         )
       }
+      stackOnPhone
       action={
         <div className="flex items-center gap-2">
           {mutation.isSuccess && <Check size={16} className="text-pear" aria-label="Saved" />}
-          <Select
-            aria-label="Time zone"
-            className="w-44 sm:w-56 py-2"
-            value={zone}
-            disabled={mutation.isPending}
-            onChange={(e) => save(e.target.value)}
-          >
-            {!zone && <option value="">Not set</option>}
-            {timeZoneOptions(user.timeZone).map((z) => (
-              <option key={z} value={z}>
-                {formatTimeZone(z)}
-              </option>
-            ))}
-          </Select>
+          {/* flex-1: on a phone the list takes the rest of the line beside the check mark */}
+          <div className="min-w-0 flex-1">
+            <Select
+              aria-label="Time zone"
+              className="w-full sm:w-56 py-2"
+              value={zone}
+              disabled={mutation.isPending}
+              onChange={(e) => save(e.target.value)}
+            >
+              {!zone && <option value="">Not set</option>}
+              {timeZoneOptions(user.timeZone).map((z) => (
+                <option key={z} value={z}>
+                  {formatTimeZone(z)}
+                </option>
+              ))}
+            </Select>
+          </div>
         </div>
       }
     >

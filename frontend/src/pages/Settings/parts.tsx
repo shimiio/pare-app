@@ -27,26 +27,35 @@ export function Section({
 
 // One setting: what it is on the left, its control on the right (on phones too: the
 // controls are small, and stacking them under the text looked like a broken layout),
-// and room below for a form that opens in place
+// and room below for a form that opens in place.
+// stackOnPhone: for a wide control (the time zone list). Beside the text on a phone it
+// leaves the text a narrow column, so there it goes under the text at full width instead.
 export function Row({
   title,
   description,
   action,
+  stackOnPhone = false,
   children,
 }: {
   title: string;
   description?: React.ReactNode;
   action?: React.ReactNode;
+  stackOnPhone?: boolean;
   children?: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-4 p-4 md:p-5">
-      <div className="flex items-center justify-between gap-3">
+      <div
+        className={cn(
+          "flex justify-between gap-3",
+          stackOnPhone ? "flex-col sm:flex-row sm:items-center" : "items-center",
+        )}
+      >
         <div className="min-w-0">
           <p className="text-sm font-medium text-fg">{title}</p>
           {description && <div className="mt-0.5 text-sm text-fg-4 break-words">{description}</div>}
         </div>
-        {action && <div className="shrink-0">{action}</div>}
+        {action && <div className={cn("shrink-0", stackOnPhone && "w-full sm:w-auto")}>{action}</div>}
       </div>
       {children}
     </div>
