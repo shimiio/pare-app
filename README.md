@@ -1,10 +1,16 @@
-# Pare
+<p align="center">
+  <img src="docs/pear.gif" width="96" alt="A pixel pear losing its peel">
+</p>
 
-> You probably pay for more than you think.
+<h1 align="center">Pare</h1>
+
+<p align="center"><em>You probably pay for more than you think.</em></p>
 
 A subscription manager I built to track what I'm actually spending on recurring services — clean architecture on the backend, background jobs, and a security audit before launch.
 
-**Live:** [pare.kasian.dev](https://pare.kasian.dev)
+**Try it yourself: [pare.kasian.dev](https://pare.kasian.dev)** — the demo is free, needs no sign-up and comes with sample data.
+
+![Dashboard with the next payment, monthly spending and biggest costs](docs/dashboard.png)
 
 ---
 
@@ -21,7 +27,7 @@ A subscription manager I built to track what I'm actually spending on recurring 
 
 ## Design
 
-Built around a 12×12 pixel pear. *Pare* sounds like *pear*, and to pare is to cut the peel off a fruit — or to cut spending down. The palette comes from the sprite (pear greens, peel cream, the stem's amber), the background is a dithered pixel canvas, and every subscription has a "peel" bar showing how far its billing cycle has gone. The charts are pixel grids built from plain elements, with no chart library.
+Built around a pixel pear I drew in Aseprite: it loses its peel while pages load, and stands in for the zero on the 404 page. *Pare* sounds like *pear*, and to pare is to cut the peel off a fruit — or to cut spending down. The palette comes from the sprite (pear greens, peel cream, the stem's amber), the background is a dithered pixel canvas, and every subscription has a "peel" bar showing how far its billing cycle has gone. The charts are pixel grids built from plain elements, with no chart library.
 
 ---
 
@@ -96,7 +102,7 @@ dotnet test backend/
 cd frontend && pnpm test:run
 ```
 
-Backend: xUnit + Moq + FluentAssertions — unit tests for domain logic (billing date calculation, including month ends and leap years), validators, service behavior, and the email templates.
+Backend: xUnit + Moq + FluentAssertions — unit tests for domain logic (billing date calculation, including month ends and leap years), validators, service behavior, and the email templates. Integration tests run the real API against PostgreSQL in Docker (Testcontainers, so Docker has to be running): sign-up and login, sessions ending on logout and password change, and users not reaching each other's subscriptions.
 
 Frontend: Vitest — utility functions (calendar-day dates, payment schedules, currency conversion and formatting, error extraction) and the shared loading/error components.
 
@@ -132,7 +138,6 @@ Migrations run in a dedicated `migrator` container that exits before the API sta
 
 ## What I'd do differently / what's next
 
-- Integration tests against a real database (unit tests only, so far)
 - Password reset
 - PaymentHistory — planned as the first post-launch migration, to get real experience with live schema changes
 - Race condition on the subscription limit: concurrent requests can exceed 50. Needs a DB-level constraint or pessimistic locking; accepted risk for now

@@ -16,7 +16,8 @@ import {
   todayIso,
 } from "../../utils/subscriptionUtils";
 import { describeDue, getDaysUtil } from "../../utils/dateUtils";
-import { CURRENCIES, getDomain } from "../../utils/formatUtils";
+import { CURRENCIES } from "../../utils/formatUtils";
+import { Favicon } from "./ServiceIcon";
 import { Choice, Field, FormErrors, Select } from "../ui/Form";
 import { INPUT, MODAL_BODY, MODAL_FOOTER } from "../ui/surfaces";
 
@@ -162,13 +163,7 @@ export default function SubscriptionForm({ initial, errors, onSubmit, actions }:
             <div className="relative flex items-center">
               <span className="pointer-events-none absolute left-3 flex text-fg-4">
                 {iconUrl.length > 3 ? (
-                  <img
-                    src={`https://www.google.com/s2/favicons?domain=${getDomain(iconUrl)}&sz=64`}
-                    width={18}
-                    height={18}
-                    className="rounded-sm object-contain"
-                    alt=""
-                  />
+                  <Favicon url={iconUrl} size={18} />
                 ) : (
                   <Star size={16} />
                 )}
