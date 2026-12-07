@@ -11,10 +11,10 @@ export default function Brand({ size = "md", className = "" }: BrandProps) {
 
   return (
     <div
-      className={`flex flex-row items-center gap-2 ${className}`}
+      className={`flex flex-row items-center gap-1 ${className}`}
       title="pare: to cut the peel off a fruit, or to cut something down"
     >
-      <Logo scale={large ? 3 : 2} />
+      <Logo scale={large ? 2 : 1} />
       <span
         className={`font-pixel font-medium leading-none text-fg ${large ? "text-3xl" : "text-2xl"}`}
       >

@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import Logo from "./Logo";
+import PearAnimation from "./PearAnimation";
 import Button from "#components/ui/Button";
 
 interface ButtonProps {
@@ -9,7 +9,7 @@ interface ButtonProps {
 export default function NoActiveSubscriptions({ onClick }: ButtonProps) {
   return (
     <div className="flex flex-col items-center justify-center min-h-100 text-center max-w-sm mx-auto px-4 md:px-0 select-none">
-      <Logo scale={4} className="mb-5" />
+      <PearAnimation play="once" className="mb-5" />
 
       <h3 className="text-sm font-medium text-fg">
         No active subscriptions

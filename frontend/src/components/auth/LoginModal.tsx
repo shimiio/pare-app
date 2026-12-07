@@ -46,7 +46,7 @@ export default function LoginModal({ onClose, onSwitch }: Props) {
   return (
     <Modal
       title="Log in"
-      icon={<Logo scale={2} />}
+      icon={<Logo />}
       onClose={handleClose}
       isClosing={isClosing}
       className="md:max-w-sm"

@@ -7,7 +7,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* The palette comes from the pear sprite (art/pare.aseprite): pear greens, peel cream,
+/* The palette comes from the pear sprite (art/peeled-24px.aseprite): pear greens, peel cream,
    the stem's amber and the ink outline. Everything else is a warm brown dark around them. */
 @theme {
   --color-ink: #17171c; /* sprite outline; text on pear buttons */
@@ -87,6 +87,72 @@
 /* Pixel art keeps hard edges when scaled: show it only at whole multiples of its size */
 .pixelated {
   image-rendering: pixelated;
+}
+
+/* Loading screens: invisible for the first 0.3s, so a fast load shows nothing at all */
+.animate-lateFadeIn {
+  animation: fadeIn 0.2s ease-out 0.3s both;
+}
+
+/* The pear animation: seven frames side by side, a sixth of background-position apart. The
+   timings are the frame durations from Aseprite (art/pear-animation.json). step-end jumps from frame
+   to frame instead of sliding the strip. */
+.pear-strip {
+  background: url("/sprites/pear-animation.png") 0 0 / 700% 100% no-repeat;
+}
+
+.pear-loop {
+  animation: pearPeel 2.32s step-end infinite;
+}
+
+/* Half of the loop: peels, then stays on the peeled frame */
+.pear-once {
+  animation: pearPeel 2.32s step-end 0.5 forwards;
+}
+
+.pear-calm {
+  animation: pearPeelCalm 5s step-end infinite;
+}
+
+@keyframes pearPeel {
+  0% { background-position-x: 0%; }
+  25.862% { background-position-x: 16.667%; }
+  31.897% { background-position-x: 33.333%; }
+  36.207% { background-position-x: 50%; }
+  40.517% { background-position-x: 66.667%; }
+  44.828% { background-position-x: 83.333%; }
+  50% { background-position-x: 100%; }
+  75.862% { background-position-x: 83.333%; }
+  81.034% { background-position-x: 66.667%; }
+  85.345% { background-position-x: 50%; }
+  89.655% { background-position-x: 33.333%; }
+  93.966% { background-position-x: 16.667%; }
+  100% { background-position-x: 0%; }
+}
+
+/* The same moves, but the whole pear rests for 1.2s and the peeled one for 2.7s */
+@keyframes pearPeelCalm {
+  0% { background-position-x: 0%; }
+  24% { background-position-x: 16.667%; }
+  26.8% { background-position-x: 33.333%; }
+  28.8% { background-position-x: 50%; }
+  30.8% { background-position-x: 66.667%; }
+  32.8% { background-position-x: 83.333%; }
+  35.2% { background-position-x: 100%; }
+  88.8% { background-position-x: 83.333%; }
+  91.2% { background-position-x: 66.667%; }
+  93.2% { background-position-x: 50%; }
+  95.2% { background-position-x: 33.333%; }
+  97.2% { background-position-x: 16.667%; }
+  100% { background-position-x: 0%; }
+}
+
+/* No motion wanted: the logo stands still in its place */
+@media (prefers-reduced-motion: reduce) {
+  .pear-strip {
+    background: url("/sprites/peeled-24px.png") 0 0 / 100% 100% no-repeat;
+    animation: none;
+  }
 }
 
 @keyframes sheetIn {

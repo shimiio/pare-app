@@ -47,7 +47,7 @@ export default function SignupModal({ onClose, onSwitch }: Props) {
   return (
     <Modal
       title="Create an account"
-      icon={<Logo scale={2} />}
+      icon={<Logo />}
       onClose={handleClose}
       isClosing={isClosing}
       className="md:max-w-sm"
