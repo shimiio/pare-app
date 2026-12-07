@@ -22,5 +22,7 @@ jobs:
           ssh -p 2222 -i ~/.ssh/deploy_key ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} << 'EOF'
             cd /root/pare-app
             git pull origin main
-            docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+            # --pull: take the newest base images (.NET security fixes), not the ones cached on the server
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml build --pull &&
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
           EOF

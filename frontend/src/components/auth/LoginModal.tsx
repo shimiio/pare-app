@@ -5,6 +5,7 @@ import Modal from "../ui/Modal";
 import Logo from "#components/ui/Logo";
 import Button from "#components/ui/Button";
 import { Field, FormErrors } from "#components/ui/Form";
+import PasswordField from "#components/ui/PasswordField";
 import { INPUT, MODAL_BODY, MODAL_FOOTER } from "../ui/surfaces";
 import { login } from "../../api/auth";
 import { useAuthStore } from "../../store/useAuthStore";
@@ -46,7 +47,7 @@ export default function LoginModal({ onClose, onSwitch }: Props) {
   return (
     <Modal
       title="Log in"
-      icon={<Logo scale={2} />}
+      icon={<Logo />}
       onClose={handleClose}
       isClosing={isClosing}
       className="md:max-w-sm"
@@ -67,17 +68,14 @@ export default function LoginModal({ onClose, onSwitch }: Props) {
               className={INPUT}
             />
           </Field>
-          <Field label="Password">
-            <input
-              type="password"
-              name="password"
-              value={password}
-              placeholder="••••••••"
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              className={`${INPUT} [&::-ms-reveal]:invert [&::-ms-reveal]:opacity-60`}
-            />
-          </Field>
+          <PasswordField
+            label="Password"
+            name="password"
+            value={password}
+            placeholder="••••••••"
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+          />
         </div>
 
         <div className={MODAL_FOOTER}>

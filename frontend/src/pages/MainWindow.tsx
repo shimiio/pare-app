@@ -4,7 +4,7 @@ import Brand from "#components/ui/Brand";
 import LoginModal from "#components/auth/LoginModal";
 import SignupModal from "#components/auth/SignupModal";
 import Button from "#components/ui/Button";
-import Logo from "#components/ui/Logo";
+import PearAnimation from "#components/ui/PearAnimation";
 import Credits from "#components/ui/Credits";
 import { CARD } from "../components/ui/surfaces";
 import { demoErrorMessage, useStartDemo } from "../hooks/useDemo";
@@ -26,7 +26,7 @@ export default function MainWindow() {
           The rest of the page is about 880px tall, so the gap takes what is left above 56rem
           (896px), between 40px and 148px: on a 1080p screen the page fits with no scroll. */}
       <div className="flex flex-col items-center w-full max-w-sm md:max-w-none md:w-auto px-4 md:px-0 mt-16 md:mt-[clamp(2.5rem,100vh-56rem,9.25rem)]">
-        <Brand size="lg" className="mb-13" />
+        <Brand size="lg" className="mb-10" />
 
         <div className="text-2xl min-[360px]:text-3xl font-bold mb-5.5 text-center">
           <p className="mb-1">You probably pay for</p>
@@ -95,7 +95,7 @@ export default function MainWindow() {
 
         {/* The logo is hard to read on its own, so the first visit explains it */}
         <section className={`${CARD} mt-10 2xl:mt-12 flex items-center gap-5 w-full md:max-w-[38rem] p-5`}>
-          <Logo scale={6} className="hidden min-[400px]:block" />
+          <PearAnimation play="calm" scale={3} className="hidden min-[400px]:block" />
           <div>
             <h2 className="font-pixel text-xl leading-none text-fg">why a pear?</h2>
             <p className="mt-2.5 text-sm leading-relaxed text-fg-3">

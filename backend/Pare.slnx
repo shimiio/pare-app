@@ -1,4 +1,4 @@
-<Solution>
+﻿<Solution>
   <Folder Name="/src/">
     <Project Path="src/Pare.API/Pare.API.csproj" />
     <Project Path="src/Pare.Application/Pare.Application.csproj" />
@@ -7,5 +7,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Pare.UnitTests/Pare.UnitTests.csproj" />
+    <Project Path="tests/Pare.IntegrationTests/Pare.IntegrationTests.csproj" />
   </Folder>
 </Solution>

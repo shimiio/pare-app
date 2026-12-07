@@ -24,23 +24,27 @@ public static class EmailLayout
         "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
     public const string Mono = "'SFMono-Regular',Menlo,Consolas,'Courier New',monospace";
 
-    // The 12x12 sprite from frontend/public/sprites/pare.png, one letter per pixel. Drawn as
+    // The 16x16 sprite from frontend/public/sprites/pear-16px.png, one letter per pixel. Drawn as
     // table cells rather than an <img>: most mail apps block remote images until asked, and
-    // a scaled-up 12px image would come out blurry instead of pixel sharp.
-    private static readonly string[] Pear12 =
+    // a scaled-up 16px image would come out blurry instead of pixel sharp.
+    private static readonly string[] Pear16 =
     [
-        "....k.kk....",
-        "....skLpk...",
-        "...kcckk....",
-        "..kccchk....",
-        "..kccchk....",
-        "..kcchhdp...",
-        ".kLppppdkpc.",
-        "kLpppppdk.pc",
-        "kLpppppdk.cp",
-        "kLpppppdk.pc",
-        ".kdpppddkcp.",
-        "..kkkkk..p..",
+        ".......kskLpk...",
+        ".......kskpk....",
+        "......kchhk.....",
+        ".....kccchk.....",
+        ".....kccchk.....",
+        "....khhccchk....",
+        "...kLphhhchhk...",
+        "..kLppppphhhhk..",
+        "..kLpppppppphk..",
+        ".kLLppppppppddk.",
+        ".kLLpppppppppdk.",
+        ".kLLLppppppppdk.",
+        ".kLLppppppppddk.",
+        "..kLdppppppddk..",
+        "...kLLddddddk...",
+        "....kkkkkkkk....",
     ];
 
     private static readonly Dictionary<char, string> PixelColors = new()
@@ -58,7 +62,7 @@ public static class EmailLayout
     {
         var html = new StringBuilder(
             $"""<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">""");
-        foreach (var row in Pear12)
+        foreach (var row in Pear16)
         {
             html.Append("<tr>");
             foreach (var p in row)
@@ -94,7 +98,7 @@ public static class EmailLayout
                                     <td style="padding:0 4px 24px 4px;">
                                         <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                                             <tr>
-                                                <td style="vertical-align:middle;">{PixelPear(3)}</td>
+                                                <td style="vertical-align:middle;">{PixelPear(2)}</td>
                                                 <td style="vertical-align:middle;padding-left:10px;font-family:{Mono};font-size:22px;font-weight:700;color:{Fg};letter-spacing:0.02em;">pare</td>
                                             </tr>
                                         </table>
