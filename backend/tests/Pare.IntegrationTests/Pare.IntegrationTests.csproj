@@ -21,7 +21,7 @@
 
   <ItemGroup>
     <!-- The test host runs ASP.NET Core in-process, so it needs the framework itself.
-         It also lets NuGet drop old ASP.NET packages (like WebUtilities 8.0.20 from Resend)
+         It also lets NuGet drop old ASP.NET packages (like WebUtilities from Resend)
          that the framework already ships in a newer version. -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
