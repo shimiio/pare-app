@@ -23,7 +23,7 @@ public static class DemoSeed
         new("Weekend paper",   3.50m,   "GBP", BillingCycle.Weekly,               Status.Active,    "",               4,   30),
         new("Discord Nitro",   9.99m,   "EUR", BillingCycle.Monthly,              Status.Active,    "discord.com",    5,   0, TrialDays: 14),
         new("Gym",             29.90m,  "EUR", BillingCycle.EveryTwentyEightDays, Status.Active,    "",               6,   10),
-        new("Spotify",         10.99m,  "EUR", BillingCycle.Monthly,              Status.Active,    "spotify.com",    9,   26),
+        new("Spotify",         10.99m,  "EUR", BillingCycle.Monthly,              Status.Active,    "open.spotify.com", 9,   26),
         new("Disney+",         9.99m,   "EUR", BillingCycle.Monthly,              Status.Cancelled, "disneyplus.com", 11,  6),
         new("Spanish course",  49.00m,  "EUR", BillingCycle.Monthly,              Status.Active,    "",               12,  4,  Payments: 6),
         new("iCloud+",         2.99m,   "EUR", BillingCycle.Monthly,              Status.Active,    "icloud.com",     13,  20),

@@ -21,18 +21,24 @@ const tileFor = (name: string) => {
   return TILES[Math.abs(hash) % TILES.length];
 };
 
+// A website's icon, from Google. Some are black on transparent and would vanish on the dark
+// cards, so a thin light outline follows the icon's shape; bright ones barely change.
+export function Favicon({ url, size }: { url: string; size: number }) {
+  return (
+    <img
+      src={`https://www.google.com/s2/favicons?domain=${getDomain(url)}&sz=64`}
+      width={size}
+      height={size}
+      alt=""
+      className="shrink-0 rounded-sm [filter:drop-shadow(0_0_1px_rgb(242_232_196/0.9))]"
+    />
+  );
+}
+
 // The service's favicon, or its first letter on a tile when it has no website. Always 24px.
 export default function ServiceIcon({ subscription }: ServiceIconProps) {
   if (subscription.serviceUrl.length > 3) {
-    return (
-      <img
-        src={`https://www.google.com/s2/favicons?domain=${getDomain(subscription.serviceUrl)}&sz=64`}
-        width={24}
-        height={24}
-        alt=""
-        className="rounded-sm shrink-0"
-      />
-    );
+    return <Favicon url={subscription.serviceUrl} size={24} />;
   }
 
   const letter = subscription.name.trim().charAt(0).toUpperCase() || "?";
