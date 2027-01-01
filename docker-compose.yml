@@ -2,6 +2,8 @@ services:
   db:
     image: postgres:18
     container_name: pare-db
+    security_opt:
+      - no-new-privileges:true
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -19,6 +21,8 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: pare-migrator
+    security_opt:
+      - no-new-privileges:true
     command: [ "--migrate-only" ]
     environment:
       ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
@@ -31,6 +35,8 @@ services:
   seq:
     image: datalust/seq:latest
     container_name: pare-seq
+    security_opt:
+      - no-new-privileges:true
     environment:
       - ACCEPT_EULA=Y
       - SEQ_FIRSTRUN_ADMINPASSWORD=${SEQ_ADMIN_PASSWORD}
@@ -45,6 +51,8 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: pare-api
+    security_opt:
+      - no-new-privileges:true
     environment:
       ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
       MediatR__LicenseKey: ${MEDIATR_LICENSE_KEY}
@@ -66,11 +74,11 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: pare-frontend
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       - api
 
 volumes:
   postgres_data:
-  caddy_data:
-  caddy_config:
   seq_data:

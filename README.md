@@ -117,7 +117,7 @@ Before going live I ran a structured pen test covering the OWASP Top 10 (2025) �
 - Exchange rate API key in the Vite bundle → moved server-side with a 12h cache
 - Missing security headers → added via Caddy config
 
-A later code review found 5 more, including a registration race that allowed duplicate accounts. Full writeup in [`SECURITY_AUDIT.md`](./SECURITY_AUDIT.md).
+A later code review found 5 more, including a registration race that allowed duplicate accounts. Full writeup in [`SECURITY.md`](./SECURITY.md).
 
 ---
 

@@ -3,6 +3,14 @@ name: Deploy to Production
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+# One deploy at a time
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -11,18 +19,19 @@ jobs:
 
     steps:
       - name: Setup SSH
+        env:
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          HOST: ${{ secrets.VPS_HOST }}
         run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/deploy_key
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -p 2222 ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
+          ssh-keyscan -p 2222 "$HOST" >> ~/.ssh/known_hosts
 
+      # The key can only run /usr/local/sbin/deploy-pare-app on the server,
+      # so there is no command here: logging in is what starts the deploy.
       - name: Deploy to VPS
-        run: |
-          ssh -p 2222 -i ~/.ssh/deploy_key ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} << 'EOF'
-            cd /root/pare-app
-            git pull origin main
-            # --pull: take the newest base images (.NET security fixes), not the ones cached on the server
-            docker compose -f docker-compose.yml -f docker-compose.prod.yml build --pull &&
-            docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-          EOF
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: ssh -T -p 2222 -i ~/.ssh/deploy_key "$USER@$HOST" < /dev/null
