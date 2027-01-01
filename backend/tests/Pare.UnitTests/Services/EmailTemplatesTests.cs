@@ -71,6 +71,14 @@ public sealed class EmailTemplatesTests
     }
 
     [Fact]
+    public void Pear_ShouldPaintPixelsWithGradients_SoDarkModeKeepsTheirColors()
+    {
+        var email = EmailTemplates.VerificationCode("Pavlo", "123456");
+
+        email.Html.Should().Contain($"background-image:linear-gradient({EmailLayout.Peel},{EmailLayout.Peel})");
+    }
+
+    [Fact]
     public void VerificationCode_ShouldPutTheCodeInSubjectAndBody()
     {
         var email = EmailTemplates.VerificationCode("Pavlo", "123456");

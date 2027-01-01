@@ -58,6 +58,9 @@ public static class EmailLayout
         ['h'] = "#d8c98f",
     };
 
+    // Each color is set twice. Mail apps in dark mode darken light background colors, which
+    // turned the peeled part of the pear black, but they leave background images alone.
+    // The plain color stays as a fallback for apps without gradient support.
     private static string PixelPear(int pixel)
     {
         var html = new StringBuilder(
@@ -67,7 +70,7 @@ public static class EmailLayout
             html.Append("<tr>");
             foreach (var p in row)
             {
-                var background = PixelColors.TryGetValue(p, out var color) ? $"background-color:{color};" : "";
+                var background = PixelColors.TryGetValue(p, out var color) ? $"background-color:{color};background-image:linear-gradient({color},{color});" : "";
                 html.Append(
                     $"""<td width="{pixel}" height="{pixel}" style="width:{pixel}px;height:{pixel}px;padding:0;font-size:0;line-height:0;{background}"></td>""");
             }
