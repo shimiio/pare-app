@@ -32,4 +32,9 @@ WORKDIR /app
 # Copy the published artifacts from the build stage (not from a non-existent publish)
 COPY --from=build /app/publish .
 
+# Run as the non-root user that ships with the .NET image. /app belongs to root,
+# so the log folder has to be handed over or the log file is silently never written.
+RUN mkdir -p logs && chown $APP_UID logs
+USER $APP_UID
+
 ENTRYPOINT ["dotnet", "Pare.API.dll"]
